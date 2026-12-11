@@ -208,3 +208,10 @@ Chart colours were checked with the dataviz palette validator (brand red for sin
 - Deals and Montego Bay hours → correct from the data.
 - Off-topic → declined.
 - Typical reply time 1–3 s.
+
+## Refinement: public pages work without the database
+**Prompt (verbatim):** "continue"
+
+**Built:** The menu, home deals, builder and stores pages fall back to the sample seed data (`src/lib/sample-data.ts`) while the database isn't set up, so the customer site and chatbot can be demoed straight away. Ordering, rewards, Crew, Manager and demo login still need `setup-all.sql`.
+
+**Tested:** the running dev server's /, /menu, /build and /stores show the sample deals, items, toppings and stores. Type check and lint pass.

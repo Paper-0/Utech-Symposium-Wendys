@@ -1,16 +1,21 @@
 import { createClient, hasSupabase } from "@/lib/supabase/server";
 import type { Deal, LedgerRow, MenuItem, Order, Redemption, Store } from "@/lib/types";
+import { SAMPLE_DEALS, SAMPLE_MENU, SAMPLE_STORES } from "@/lib/sample-data";
+
+// Public pages fall back to the sample seed data until the database is set up (demo safety net).
 
 export async function getMenu(): Promise<MenuItem[]> {
-  if (!hasSupabase()) return [];
+  const sample = [...SAMPLE_MENU].sort((a, b) => b.price_jmd - a.price_jmd);
+  if (!hasSupabase()) return sample;
   const sb = await createClient();
   const { data } = await sb.from("menu_items").select("*").order("price_jmd", { ascending: false });
-  return (data as MenuItem[]) ?? [];
+  return (data as MenuItem[])?.length ? (data as MenuItem[]) : sample;
 }
 
 // Public deals for the home strip (not birthday / tier-locked)
 export async function getFeaturedDeals(): Promise<Deal[]> {
-  if (!hasSupabase()) return [];
+  const sample = SAMPLE_DEALS.filter((d) => !d.birthday_only && d.min_tier === "bronze");
+  if (!hasSupabase()) return sample;
   const sb = await createClient();
   const { data } = await sb
     .from("deals")
@@ -19,14 +24,14 @@ export async function getFeaturedDeals(): Promise<Deal[]> {
     .eq("birthday_only", false)
     .eq("min_tier", "bronze")
     .limit(6);
-  return (data as Deal[]) ?? [];
+  return (data as Deal[])?.length ? (data as Deal[]) : sample;
 }
 
 export async function getStores(): Promise<Store[]> {
-  if (!hasSupabase()) return [];
+  if (!hasSupabase()) return SAMPLE_STORES;
   const sb = await createClient();
   const { data } = await sb.from("stores").select("*").order("parish");
-  return (data as Store[]) ?? [];
+  return (data as Store[])?.length ? (data as Store[]) : SAMPLE_STORES;
 }
 
 // ---- Phase 3: loyalty (call inside <Suspense>, reads cookies) ----
