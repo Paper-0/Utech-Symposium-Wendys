@@ -16,11 +16,12 @@ function Shell({ title, sub, children }: { title: string; sub: string; children:
   );
 }
 
-export function LoginForm() {
+export function LoginForm({ next = "" }: { next?: string }) {
   const [state, action] = useActionState(logIn, undefined);
   return (
     <Shell title="Welcome back!" sub="Log in to see your points and deals.">
       <form action={action} className="space-y-4">
+        <input type="hidden" name="next" value={next} />
         <Field label="Email"><Input name="email" type="email" required autoComplete="email" /></Field>
         <Field label="Password"><Input name="password" type="password" required autoComplete="current-password" /></Field>
         <Status state={state} />

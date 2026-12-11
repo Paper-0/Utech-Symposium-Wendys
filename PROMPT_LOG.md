@@ -56,3 +56,19 @@
 **Follow-up prompts that fixed them:** none needed (fixed during the phase).
 
 **Tested:** `npm run build` and eslint on the new files both pass. To check in the browser: log in → Rewards → spin (a second spin is blocked) → redeem a deal (code + QR) → it moves to "Redeemed" → the home page shows "Picked for you". _(Screenshots: add here.)_
+
+## Phase 4: Ordering
+**Prompts (verbatim)**
+1. "next"
+
+**Built:** a cart (React context + localStorage) with a fly-to-cart animation and a count badge on the header icon; add to cart from the menu sheet; build-your-burger (1–3 patties plus toppings, layers drop in as you stack them, live price and calories); `/cart`; `/checkout` (pickup store and time, mock Lynk or Card payment that always succeeds, then `place_order`); a live tracker at `/orders/[id]` (animated status steps updated by Supabase Realtime); and `/stores` grouped by parish with "Open in Google Maps" links.
+
+**Problems / weak spots in the first output**
+- Realtime follows the orders table's security rules, so a guest WhatsApp customer's tracker link would never update → the tracker also checks the status every 10 seconds on the server, and guest orders are read by their unguessable order id.
+- Checkout needs a login, and logging in always went to /account → login now accepts `?next=/checkout` (only same-site paths).
+- `Object.groupBy` is missing on Node 20 (a possible Vercel runtime) → replaced with a plain reduce.
+- The first smoke test ran on a build made with dummy keys, so no data loaded → rebuilt with the real `.env.local`.
+
+**Follow-up prompts that fixed them:** none needed (fixed during the phase).
+
+**Tested:** `npm run build` and eslint pass. The production server returned 200 for /, /menu, /build, /stores, /cart, /checkout and /orders/[id]. Testing with real data was blocked because the Supabase tables don't exist yet (schema.sql and seed.sql not run). _(Screenshots: add here.)_

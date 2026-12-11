@@ -6,6 +6,8 @@ Brief: ../wendys-jamaica-claude-code-prompt.md (+ "Update 1" at its end; already
 - Phase 2: /signup, /login, logout (form on /account), /account (points, tier, edit name/phone/parish), /account/preferences. /menu pre-sets saved allergens.
 - Phase 3: /rewards (count-up points + tier bar, member QR, spin wheel, points history, Your deals + Redeemed w/ code+QR modal). Home 'Picked for you' strip when logged in. Rewards in nav + account.
 
+- Phase 4: cart (components/cart/cart-provider.tsx: context+localStorage, fly-to-cart, CartBadge), /build builder, /cart, /checkout (mock Lynk/Card → actions/orders.ts placeOrder), /orders/[id] tracker (Realtime + 10s poll fallback; getOrder() falls back to admin client for guests), /stores by parish. login supports ?next=.
+
 ## Key decisions / defaults
 - Next 16.5.1: `cacheComponents` is ON → any Supabase/cookies read must sit inside <Suspense> (see app/page.tsx, app/menu/page.tsx).
 - Pages render empty states if Supabase env is missing (hasSupabase() in lib/supabase/server.ts).
@@ -16,15 +18,13 @@ Brief: ../wendys-jamaica-claude-code-prompt.md (+ "Update 1" at its end; already
 - Spin wheel values [5..50 x8] live in both daily_spin() and spin-wheel.tsx WHEEL. Rewards actions: app/actions/rewards.ts; client router.refresh() after.
 - Order items JSON: [{slug, qty, extras:[extra slugs]}]. Extras = menu_items category 'extras'. Builder base item slug: build-your-own.
 - Column grants lock points/tier/role/totals; staff may update menu_items(stock,is_available) and orders(status) only.
-- Guest (WhatsApp) tracker: orders RLS hides guest rows → Phase 6 needs a server-side read by order id.
 - Auth: server actions in app/actions/auth.ts (useActionState + FormState). lib/auth.ts getSession()/getPreferences() (React cache). Header shows Log in / account icon. Form kit: components/ui/form.tsx (Field, Input, Chip, Submit, Status).
 - Supabase 'Confirm email' ON → signup shows "check your email"; for the demo turn it OFF (Auth > Providers > Email). Birthday locked after signup (not in edit form).
 - Menu "All" tab hides extras. Allergens: gluten, dairy, egg, soy, sesame.
-- MenuBrowser takes `initialAllergens` (Phase 2: pass saved prefs). Add-to-cart button has data-add-slug (wire in Phase 4).
 
 ## data-tour ids so far
-hero, deals, personal-deals, menu-filters, cart (header icon, id="cart-icon" = fly-to-cart target), rewards, member-qr, spin, my-deals, points-history
+hero, deals, personal-deals, menu-filters, cart (header icon, id="cart-icon" = fly-to-cart target), rewards, member-qr, spin, my-deals, points-history, burger-builder, cart-page, checkout, payment, tracker, stores
 
 ## Next
 - PROMPT_LOG.md: each phase = prompts verbatim, built, weak spots, fix prompts, tested+result. Final "Final prompts and reflection" section after Phase 9.
-Phase 4: cart context+localStorage (wire data-add-slug), builder, checkout (Card/Lynk mock), place_order, /orders/[id] tracker (Realtime), /stores by parish.
+Phase 5: AI chatbot. src/lib/ai.ts askAI() (Gemini fetch, AI_MODEL), floating chat panel, slugs → add-to-cart via useCart().add, log to chat_messages (admin client). Supabase tables NOT created yet (as of Phase 4): user must run schema.sql + seed.sql.

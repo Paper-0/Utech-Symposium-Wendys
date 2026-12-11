@@ -22,7 +22,8 @@ export async function logIn(_: FormState, fd: FormData): Promise<FormState> {
   const sb = await createClient();
   const { error } = await sb.auth.signInWithPassword({ email: s(fd, "email"), password: s(fd, "password") });
   if (error) return { error: error.message };
-  redirect("/account");
+  const next = s(fd, "next");
+  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/account");
 }
 
 export async function logOut() {
