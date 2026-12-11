@@ -67,3 +67,15 @@ export async function getOrder(id: string): Promise<Order | null> {
   const { data: guest } = await createAdminClient().from("orders").select(sel).eq("id", id).maybeSingle();
   return (guest as Order) ?? null;
 }
+
+// ---- Phase 7: crew ----
+/** Open orders + anything from the last 24 h (staff RLS). */
+export async function getKitchenOrders(): Promise<Order[]> {
+  if (!hasSupabase()) return [];
+  const sb = await createClient();
+  const since = new Date(Date.now() - 24 * 3600_000).toISOString();
+  const { data } = await sb.from("orders").select("*")
+    .or(`status.neq.collected,created_at.gte.${since}`)
+    .order("created_at", { ascending: true }).limit(200);
+  return (data as Order[]) ?? [];
+}

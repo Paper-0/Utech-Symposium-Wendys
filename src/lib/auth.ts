@@ -19,3 +19,5 @@ export const getPreferences = cache(async (): Promise<Preferences | null> => {
   const { data } = await sb.from("preferences").select("*").eq("user_id", s.user.id).single();
   return data as Preferences | null;
 });
+
+export const isStaffRole = (r?: string | null) => r === "crew" || r === "manager";

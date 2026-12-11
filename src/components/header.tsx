@@ -15,8 +15,12 @@ const linkCls = "rounded-pill px-3 py-2 font-display text-sm font-bold hover:bg-
 
 async function AuthLink() {
   const s = await getSession();
+  const staff = s?.profile?.role === "crew" || s?.profile?.role === "manager";
   return s ? (
-    <Link href="/account" aria-label="My account" className="rounded-full p-2 hover:bg-cream"><UserRound className="size-5" /></Link>
+    <>
+      {staff && <Link href="/crew" className={`${linkCls} hidden bg-ink text-white hover:bg-ink/80 sm:inline-flex`}>Staff</Link>}
+      <Link href="/account" aria-label="My account" className="rounded-full p-2 hover:bg-cream"><UserRound className="size-5" /></Link>
+    </>
   ) : (
     <Link href="/login" className={linkCls}>Log in</Link>
   );

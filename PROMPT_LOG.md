@@ -108,3 +108,22 @@
 **Follow-up prompts that fixed them:** none needed (fixed during the phase).
 
 **Tested:** `npm run build` and eslint pass. Local webhook: correct token → echoes the challenge; wrong token → 403; status callback → 200. Live Gemini 3-turn order (order → store → "YES") returned `action: place_order` with the right slugs, quantities and extras (~1 s per turn). A real WhatsApp round trip needs the Vercel deploy + Meta setup. _(Screenshots: add here.)_
+
+## Phase 7: Crew app (operational application)
+**Prompts (verbatim)**
+1. "build the remainding phases" (same prompt as Phase 6)
+
+**Built:** `/crew` as a separate installable PWA: its own manifest (`/crew.webmanifest`, scope /crew, landscape), generated PNG icons (`/api/crew-icon`), a network-only service worker, and a dark tablet-first layout with large touch targets. Crew and manager roles only (`StaffGate`); other users see "Staff only".
+- **Kitchen display:** New / On the grill / Ready columns, live via Supabase Realtime. Each order shows a Web or WhatsApp badge and its age. Tap to advance; double taps are blocked by a status check. New orders trigger a full-screen flash, a highlight ring and a two-tone chime (Web Audio, enabled by a "Sound" button). The store filter is remembered per tablet. Marking an order **Ready** sends the WhatsApp "ready for pickup" message automatically.
+- **Stock:** ±1 / +10 counters, an Available / Sold out switch (it refuses to mark an item available with 0 stock), and a low-stock alert list. Changes take effect on the menu and both bots straight away, since they read live data.
+
+Customer pages moved into a `(site)` route group so the Crew and Manager apps get their own layout; staff also get a "Staff" link in the site header.
+
+**Problems / weak spots in the first output**
+- The customer header, footer and chat would have appeared on the kitchen tablet → moved into the `(site)` route group.
+- Browsers block sound until the user interacts → added a Sound on/off button that unlocks audio.
+- Lint flagged `Date.now()` in a server component and a plain `<a>` link → moved the query to `getKitchenOrders()` and used `Link`.
+
+**Follow-up prompts that fixed them:** none needed (fixed during the phase).
+
+**Tested:** `npm run build` and eslint pass. Live kitchen and stock testing needs the database (schema.sql + seed.sql) and a crew or manager account. _(Screenshots: add here.)_
