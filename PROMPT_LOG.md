@@ -127,3 +127,28 @@ Customer pages moved into a `(site)` route group so the Crew and Manager apps ge
 **Follow-up prompts that fixed them:** none needed (fixed during the phase).
 
 **Tested:** `npm run build` and eslint pass. Live kitchen and stock testing needs the database (schema.sql + seed.sql) and a crew or manager account. _(Screenshots: add here.)_
+
+## Phase 8: Manager dashboard (data analytics + AI)
+**Prompts (verbatim)**
+1. "build the remainding phases" (same prompt as Phase 6)
+
+**Built:** `/manager` (managers only), with every number aggregated on the server in Jamaica time (`src/lib/analytics.ts`).
+- **KPI cards:** revenue, orders (with WhatsApp share), average order value, loyalty members (with deal redemption rate).
+- **Recharts charts:** revenue by day, orders per day split web vs WhatsApp, orders by hour, top items, redemptions per deal. Every chart has a "Show data" table.
+- **Automation impact:** enquiries handled by each bot, with "Estimated" staff time saved; the minutes-per-enquiry assumption is editable on screen.
+- **Demand forecast:** tomorrow's orders by hour, averaged over the same weekday in the last 4 weeks, plus a prep plan (forecast + 10%) framed as cutting food waste.
+- **"AI insights":** sends only an aggregated numbers summary to `askAI()` (JSON schema) and returns 3 recommendations.
+- A low-stock banner links to the Crew stock screen.
+
+Chart colours were checked with the dataviz palette validator (brand red for single series; blue/orange for web vs WhatsApp, which passed the colour-blindness checks; orange's low contrast is covered by the legend, numbers and data tables).
+
+**Problems / weak spots in the first output**
+- In the live insights test, the AI claimed an unsupported cause ("only 210 Baconators sold *because* stock is low") → the prompt now forbids claiming causes the data cannot show.
+- Raw order rows must never reach the AI → `summarise()` builds a numbers-only object (no names, phones or row data).
+
+**Follow-up prompts that fixed them:** none needed (fixed during the phase).
+
+**Tested:** `npm run build` and eslint pass. Live Gemini insights test on sample aggregates: 3 specific recommendations citing real figures in 2.3 s. Charts need demo data (Phase 9 `demo.sql`) to fill. _(Screenshots: add here.)_
+
+**Make an account a manager (Supabase SQL editor):**
+`update public.profiles set role = 'manager' where id = (select id from auth.users where email = 'you@example.com');`
