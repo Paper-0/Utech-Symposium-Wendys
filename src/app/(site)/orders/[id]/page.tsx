@@ -2,13 +2,15 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getOrder } from "@/lib/data";
 import OrderTracker from "@/components/order-tracker";
+import { getSession } from "@/lib/auth";
 
 export const metadata = { title: "Track your order · Wendy's Jamaica (concept)" };
 
 async function Tracker({ params }: { params: Promise<{ id: string }> }) {
-  const order = await getOrder((await params).id);
+  const [order, s] = await Promise.all([getOrder((await params).id), getSession()]);
   if (!order) notFound();
-  return <OrderTracker order={order} />;
+  const demo = !!s?.profile?.is_demo && order.user_id === s.user.id;
+  return <OrderTracker order={order} demo={demo} />;
 }
 
 export default function Page({ params }: PageProps<"/orders/[id]">) {

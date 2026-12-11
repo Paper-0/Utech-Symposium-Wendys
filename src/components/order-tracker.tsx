@@ -4,12 +4,13 @@ import { Bell, ChefHat, ClipboardCheck, PartyPopper, MessageCircle } from "lucid
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { orderStatus } from "@/app/actions/orders";
+import { demoAdvance } from "@/app/actions/demo";
 import { jmd, ORDER_STEPS, type Order, type OrderStatus } from "@/lib/types";
 import { Badge, ButtonLink, Card } from "./ui/basic";
 
 const ICONS = [ClipboardCheck, ChefHat, Bell, PartyPopper];
 
-export default function OrderTracker({ order }: { order: Order }) {
+export default function OrderTracker({ order, demo = false }: { order: Order; demo?: boolean }) {
   const [status, setStatus] = useState<OrderStatus>(order.status);
   const idx = ORDER_STEPS.findIndex((s) => s.id === status);
 
@@ -31,6 +32,16 @@ export default function OrderTracker({ order }: { order: Order }) {
       sb.removeChannel(ch);
     };
   }, [order.id]);
+
+  // Demo mode: the "kitchen" advances the order every ~8 s (demo_advance_order). Realtime still drives the UI.
+  useEffect(() => {
+    if (!demo || status === "collected") return;
+    const t = setTimeout(async () => {
+      const next = await demoAdvance(order.id);
+      if (next) setStatus(next as OrderStatus);
+    }, 8000);
+    return () => clearTimeout(t);
+  }, [demo, status, order.id]);
 
   const pickup = order.pickup_time
     ? new Date(order.pickup_time).toLocaleTimeString("en-JM", { hour: "numeric", minute: "2-digit", timeZone: "America/Jamaica" })
@@ -82,7 +93,7 @@ export default function OrderTracker({ order }: { order: Order }) {
             );
           })}
         </ol>
-        <p className="mt-6 text-xs text-ink/50">Updates live. No need to refresh.</p>
+        <p className="mt-6 text-xs text-ink/50">Updates live. No need to refresh.{demo && " Demo: the kitchen moves this order along every 8 seconds."}</p>
       </Card>
 
       <Card className="mt-4 p-5">

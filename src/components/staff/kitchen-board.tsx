@@ -69,6 +69,9 @@ export default function KitchenBoard({ initial, stores }: { initial: Order[]; st
         const o = p.new as Order;
         setOrders((cur) => cur.map((x) => (x.id === o.id ? { ...x, ...o } : x)));
       })
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "orders" }, (p) => {
+        setOrders((cur) => cur.filter((x) => x.id !== (p.old as { id: string }).id));
+      })
       .subscribe();
     return () => { sb.removeChannel(ch); };
   }, []);

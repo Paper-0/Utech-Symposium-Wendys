@@ -2,6 +2,7 @@
 import { motion } from "motion/react";
 import { ArrowRight, Flame } from "lucide-react";
 import { ButtonLink } from "./ui/basic";
+import TryDemo from "./demo/try-demo";
 
 const words = ["Fresh.", "Hot.", "Yaad-hungry."];
 
@@ -61,6 +62,7 @@ export default function Hero() {
           <ButtonLink href="#deals" className="bg-ink hover:bg-black shadow-none">
             Today&apos;s deals
           </ButtonLink>
+          <TryDemo />
         </motion.div>
       </div>
     </section>

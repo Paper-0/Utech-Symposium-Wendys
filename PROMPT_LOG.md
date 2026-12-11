@@ -152,3 +152,45 @@ Chart colours were checked with the dataviz palette validator (brand red for sin
 
 **Make an account a manager (Supabase SQL editor):**
 `update public.profiles set role = 'manager' where id = (select id from auth.users where email = 'you@example.com');`
+
+## Phase 9: Demo mode and presentation
+**Prompts (verbatim)**
+1. "build the remainding phases" (same prompt as Phase 6)
+
+**Built:**
+- **`supabase/demo.sql`:** set the demo account's email and run it. It makes the account Silver with 3,650 points (350 from Gold), a birthday this month, saved preferences, 2 redemptions, points history and the manager role, and sets `is_demo`. It also adds about 30 days of sample orders across both channels (WhatsApp share growing over the month, busier Fridays and Saturdays, lunch and dinner peaks), some still in the kitchen today, about 300 bot enquiries, and low-stock Baconator and Chili. It then saves a baseline snapshot.
+- **`reset_demo()`:** works only for the is_demo account. It restores the profile, points, spin date, preferences, redemptions and stock, and deletes orders placed during the demo.
+- **`demo_advance_order()`:** works only on the demo account's own orders. The tracker calls it every 8 s, and Realtime updates the tracker and the Crew board.
+- **"Try the demo":** a button on the home hero and the login page; a server action signs in with `DEMO_EMAIL` / `DEMO_PASSWORD`, with clear error messages if they're missing.
+- **Demo banner on every page** (site, Crew, Manager): Start tour, Present (P), Fullscreen, Reset demo.
+- **Guided tour (no library):** 16 steps of `{ route, tourId, title, text }` in the brief's order. It moves between pages, spotlights each `data-tour` element with an animated spring spotlight, opens the chatbot itself, puts a sample item in an empty cart so checkout shows, and plays a WhatsApp phone mock-up with an animated conversation.
+- **Presentation mode:** P starts it, ←/→ step, F fullscreen, A auto-play (10 s), Esc exits; captions get much larger. Tour state survives page reloads.
+
+**Problems / weak spots in the first output**
+- The tracker step needs an order id that differs every run → added `/orders/latest`, which redirects to the newest order, and steps can match a path prefix.
+- The checkout step showed "cart empty" in a fresh session → the tour fills an empty cart with a sample item through a browser event.
+- The caption width was built from a template string, which Tailwind can't detect, so it got no width → replaced with two fixed classes.
+- Orders deleted by Reset stayed on the kitchen board → the board now handles Realtime DELETE events.
+
+**Follow-up prompts that fixed them:** none needed (fixed during the phase).
+
+**Tested:** `npm run build` and eslint pass. The production server returned 200 for all 14 pages plus the manifest and service worker; the icon is a real PNG; "Try the demo" renders, and the missing-env message shows; /crew sends logged-out users to login. The SQL (`schema.sql` demo functions, `demo.sql`) was reviewed by hand but not executed: Supabase tables weren't created yet, and DDL can't run through the API keys. _(Screenshots: add here.)_
+
+## Final prompts and reflection
+**Prompts behind the final features:** the build brief (written with Claude chat) and "Update 1" (the symposium's six required technologies, roles/stock/WhatsApp schema, phases 5–9), then short steering prompts: "next", "build the next phase", "yes and build the next phase next", "build the remainding phases". A GitHub "Repository not found" error was pasted in and diagnosed (the remote repo was missing or private for the signed-in account).
+
+**Where the AI tools worked well**
+- Claude Code turned a detailed brief into a working full-stack app phase by phase. It kept the security rules consistent: database security rules on every table, column-level locks, and server-only pricing shared by web and WhatsApp orders.
+- Gemini (`gemini-3.5-flash-lite`) did well when given live data and a JSON schema: correct budget meals, allergen-aware answers, polite refusals, and structured WhatsApp orders in about 1–5 s.
+- Live tests against the real model caught problems that reading code would miss.
+
+**Where they fell short or needed correcting**
+- Gemini got arithmetic wrong (it quoted J$3,550 for a J$4,050 order) and once claimed a cause the data couldn't show → totals are now calculated on the server, and the insights prompt forbids unsupported causes.
+- The model named in the brief (`gemini-2.5-flash`) had been retired for new users, and Gemini 3 rejected the old "thinking" setting → model switched and `askAI()` made version-aware.
+- Claude Code's first drafts had framework-specific slips (Next 16 Cache Components needing `<Suspense>`, `Object.groupBy` on Node 20, a template-string Tailwind class, lint rules). The build and lint checks after each phase caught them.
+
+**Limitations**
+- It's a prototype: payments are simulated, demo figures are sample data and labelled "Estimated", and there are no automated tests.
+- WhatsApp uses Meta's test number (verified recipients only, 24 h reply window), and the free AI tier has rate limits.
+- AI answers can still be wrong. Items, prices and stock are checked by the server, but staff should confirm allergens.
+- The demand forecast is a simple 4-week average for the same weekday, not a trained model.

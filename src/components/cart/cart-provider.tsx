@@ -46,6 +46,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (loaded) localStorage.setItem(STORE, JSON.stringify(lines));
   }, [lines, loaded]);
+  // Guided tour: window.dispatchEvent(new CustomEvent("wj-cart-demo", { detail: line })) fills an EMPTY cart
+  useEffect(() => {
+    const h = (e: Event) => {
+      const l = (e as CustomEvent<NewLine>).detail;
+      setLines((cur) => (cur.length ? cur : [{ ...l, key: l.slug + "|", qty: l.qty ?? 1 }]));
+    };
+    window.addEventListener("wj-cart-demo", h);
+    return () => window.removeEventListener("wj-cart-demo", h);
+  }, []);
 
   const add = useCallback((l: NewLine, from?: HTMLElement | null) => {
     const key = l.slug + "|" + [...l.extras].sort().join(",");

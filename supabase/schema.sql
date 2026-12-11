@@ -334,3 +334,62 @@ do $$ begin
     alter publication supabase_realtime add table public.orders;
   end if;
 end $$;
+
+-- ============ DEMO MODE (Phase 9) ============
+-- Snapshot taken by demo.sql; reset_demo() restores it. No policies: only these functions touch it.
+create table if not exists public.demo_baseline (
+  user_id uuid primary key references public.profiles on delete cascade,
+  taken_at timestamptz not null default now(),
+  profile jsonb not null,
+  prefs jsonb,
+  stock jsonb not null
+);
+alter table public.demo_baseline enable row level security;
+revoke all on public.demo_baseline from anon, authenticated;
+
+create or replace function public.reset_demo() returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_b public.demo_baseline;
+begin
+  if not exists (select 1 from public.profiles where id = auth.uid() and is_demo) then
+    raise exception 'Reset only works for the demo account';
+  end if;
+  select * into v_b from public.demo_baseline where user_id = auth.uid();
+  if not found then raise exception 'Run demo.sql first'; end if;
+
+  delete from public.orders where user_id = auth.uid() and created_at > v_b.taken_at;
+  delete from public.deal_redemptions where user_id = auth.uid() and redeemed_at > v_b.taken_at;
+  delete from public.points_ledger where user_id = auth.uid() and created_at > v_b.taken_at;
+  update public.profiles set
+    full_name = v_b.profile->>'full_name', phone = v_b.profile->>'phone', parish = v_b.profile->>'parish',
+    points = (v_b.profile->>'points')::int, tier = v_b.profile->>'tier',
+    last_spin_date = (v_b.profile->>'last_spin_date')::date
+  where id = auth.uid();
+  if v_b.prefs is not null then
+    update public.preferences set
+      favourite_categories = array(select jsonb_array_elements_text(v_b.prefs->'favourite_categories')),
+      allergens = array(select jsonb_array_elements_text(v_b.prefs->'allergens')),
+      preferred_store_id = (v_b.prefs->>'preferred_store_id')::uuid,
+      deal_alerts = (v_b.prefs->>'deal_alerts')::boolean
+    where user_id = auth.uid();
+  end if;
+  update public.menu_items m set stock = (s->>'stock')::int, is_available = (s->>'is_available')::boolean
+    from jsonb_array_elements(v_b.stock) s where m.slug = s->>'slug';
+end $$;
+
+-- Self-running kitchen: advances ONLY the demo account's own orders
+create or replace function public.demo_advance_order(p_order_id uuid) returns text
+language plpgsql security definer set search_path = '' as $$
+declare v_status text; v_next text;
+begin
+  if not exists (select 1 from public.profiles where id = auth.uid() and is_demo) then raise exception 'Demo only'; end if;
+  select status into v_status from public.orders where id = p_order_id and user_id = auth.uid() for update;
+  if not found then raise exception 'Not a demo order'; end if;
+  v_next := case v_status when 'received' then 'grilling' when 'grilling' then 'ready' when 'ready' then 'collected' end;
+  if v_next is null then return v_status; end if;
+  update public.orders set status = v_next where id = p_order_id;
+  return v_next;
+end $$;
+
+revoke execute on function public.reset_demo(), public.demo_advance_order(uuid) from public, anon;
+grant execute on function public.reset_demo(), public.demo_advance_order(uuid) to authenticated;
