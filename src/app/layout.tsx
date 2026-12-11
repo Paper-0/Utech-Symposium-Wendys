@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Poppins } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/providers";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
+import ChatWidget from "@/components/chat-widget";
 
 // Brand fonts: swap these for the live site's fonts.
 const display = Poppins({ variable: "--font-display-src", subsets: ["latin"], weight: ["600", "700", "800"] });
@@ -22,6 +24,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
+          <Suspense fallback={null}>
+            <ChatWidget />
+          </Suspense>
         </Providers>
       </body>
     </html>

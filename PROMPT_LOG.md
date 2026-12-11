@@ -72,3 +72,23 @@
 **Follow-up prompts that fixed them:** none needed (fixed during the phase).
 
 **Tested:** `npm run build` and eslint pass. The production server returned 200 for /, /menu, /build, /stores, /cart, /checkout and /orders/[id]. Testing with real data was blocked because the Supabase tables don't exist yet (schema.sql and seed.sql not run). _(Screenshots: add here.)_
+
+## Phase 5: AI chatbot (website)
+**Prompts (verbatim)**
+1. "yes and build the next phase next"
+
+**Built:** `src/lib/ai.ts` → `askAI()`, the single Gemini helper: model read from `AI_MODEL`, short system prompt, last ~10 messages, max 400 output tokens, minimal thinking, JSON output schema, 8 s timeout. `src/lib/assistant.ts` builds the system prompt from live data (in-stock menu with price, calories and allergens; active deals; store hours) and is shared with the WhatsApp bot. A floating chat button opens an animated panel with a typing indicator, suggestion chips, and "Add to cart" buttons with quantities. A logged-in user's allergens are passed to the bot and also enforced in code. Both sides of every chat are logged to `chat_messages` (channel 'web') after the reply is sent.
+
+**Problems / weak spots in the first output**
+- `gemini-2.5-flash` returned 404 ("no longer available to new users") → switched `AI_MODEL` to `gemini-3.5-flash-lite`. Gemini 3 rejects `thinkingBudget: 0`, so `askAI()` now picks the right thinking setting for each model family.
+- In the live test, "feed 3" came back as repeated slugs, and my first version deduped them into "add 1" → repeats now become quantities ("Add 3").
+- `usePathname()` in the layout broke prerendering of /orders/[id] (Cache Components) → wrapped the widget in `<Suspense>`.
+- Model output isn't trusted: slugs are checked against live stock and the user's allergens before buttons render.
+
+**Follow-up prompts that fixed them:** none needed (fixed during the phase).
+
+**Tested:** `npm run build` and eslint pass. Live Gemini tests with the seed menu (Supabase tables not created yet):
+- "Feed 3 under J$4,000" → 3 Jr. Bacon Cheeseburgers + 3 fries = J$3,600 (maths correct).
+- Dairy-avoiding customer → no Frosty or baked potato, and it said there's no dairy-free dessert.
+- "Who won the World Cup? Do you deliver?" → politely declined, and correctly said pickup only.
+- Latency 1.5–4.7 s, about 800 tokens per call. _(Screenshots: add here.)_

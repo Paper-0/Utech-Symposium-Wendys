@@ -7,6 +7,7 @@ Brief: ../wendys-jamaica-claude-code-prompt.md (+ "Update 1" at its end; already
 - Phase 3: /rewards (count-up points + tier bar, member QR, spin wheel, points history, Your deals + Redeemed w/ code+QR modal). Home 'Picked for you' strip when logged in. Rewards in nav + account.
 
 - Phase 4: cart (components/cart/cart-provider.tsx: context+localStorage, fly-to-cart, CartBadge), /build builder, /cart, /checkout (mock Lynk/Card → actions/orders.ts placeOrder), /orders/[id] tracker (Realtime + 10s poll fallback; getOrder() falls back to admin client for guests), /stores by parish. login supports ?next=.
+- Phase 5: lib/ai.ts askAI() (Gemini REST, thinkingLevel minimal, JSON schema, 8s timeout). lib/assistant.ts getShopContext()+systemPrompt() (shared w/ WhatsApp) + shopAssistant() (validates slugs, allergens, qty). actions/chat.ts logs via after(). components/chat-widget.tsx (open via window event 'wj-chat'; hidden on /crew,/manager).
 
 ## Key decisions / defaults
 - Next 16.5.1: `cacheComponents` is ON → any Supabase/cookies read must sit inside <Suspense> (see app/page.tsx, app/menu/page.tsx).
@@ -23,8 +24,8 @@ Brief: ../wendys-jamaica-claude-code-prompt.md (+ "Update 1" at its end; already
 - Menu "All" tab hides extras. Allergens: gluten, dairy, egg, soy, sesame.
 
 ## data-tour ids so far
-hero, deals, personal-deals, menu-filters, cart (header icon, id="cart-icon" = fly-to-cart target), rewards, member-qr, spin, my-deals, points-history, burger-builder, cart-page, checkout, payment, tracker, stores
+hero, deals, personal-deals, menu-filters, cart (header icon, id="cart-icon" = fly-to-cart target), rewards, member-qr, spin, my-deals, points-history, burger-builder, cart-page, checkout, payment, tracker, stores, chatbot (button), chatbot-panel
 
 ## Next
 - PROMPT_LOG.md: each phase = prompts verbatim, built, weak spots, fix prompts, tested+result. Final "Final prompts and reflection" section after Phase 9.
-Phase 5: AI chatbot. src/lib/ai.ts askAI() (Gemini fetch, AI_MODEL), floating chat panel, slugs → add-to-cart via useCart().add, log to chat_messages (admin client). Supabase tables NOT created yet (as of Phase 4): user must run schema.sql + seed.sql.
+Phase 6: Vercel + Meta WhatsApp steps, /api/whatsapp (GET verify, POST reply <10s, dedupe msg ids, keywords menu/deals/status, AI JSON order → create_order_internal via admin client w/ channel whatsapp, tracker link), 'ready' → WhatsApp notify, log chat_messages. AI_MODEL=gemini-3.5-flash-lite (2.5-flash retired). Supabase tables NOT created yet: user must run schema.sql + seed.sql.
