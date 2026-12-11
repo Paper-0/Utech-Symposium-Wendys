@@ -1,0 +1,69 @@
+import { createClient, hasSupabase } from "@/lib/supabase/server";
+import type { Deal, LedgerRow, MenuItem, Order, Redemption, Store } from "@/lib/types";
+
+export async function getMenu(): Promise<MenuItem[]> {
+  if (!hasSupabase()) return [];
+  const sb = await createClient();
+  const { data } = await sb.from("menu_items").select("*").order("price_jmd", { ascending: false });
+  return (data as MenuItem[]) ?? [];
+}
+
+// Public deals for the home strip (not birthday / tier-locked)
+export async function getFeaturedDeals(): Promise<Deal[]> {
+  if (!hasSupabase()) return [];
+  const sb = await createClient();
+  const { data } = await sb
+    .from("deals")
+    .select("*")
+    .eq("is_active", true)
+    .eq("birthday_only", false)
+    .eq("min_tier", "bronze")
+    .limit(6);
+  return (data as Deal[]) ?? [];
+}
+
+export async function getStores(): Promise<Store[]> {
+  if (!hasSupabase()) return [];
+  const sb = await createClient();
+  const { data } = await sb.from("stores").select("*").order("parish");
+  return (data as Store[]) ?? [];
+}
+
+// ---- Phase 3: loyalty (call inside <Suspense>, reads cookies) ----
+export async function getMyDeals(): Promise<Deal[]> {
+  if (!hasSupabase()) return [];
+  const sb = await createClient();
+  const { data } = await sb.rpc("get_my_deals");
+  return (data as Deal[]) ?? [];
+}
+
+export async function getPointsHistory(): Promise<LedgerRow[]> {
+  if (!hasSupabase()) return [];
+  const sb = await createClient();
+  const { data } = await sb.from("points_ledger").select("id, delta, reason, created_at").order("created_at", { ascending: false }).limit(20);
+  return (data as LedgerRow[]) ?? [];
+}
+
+export async function getMyRedemptions(): Promise<Redemption[]> {
+  if (!hasSupabase()) return [];
+  const sb = await createClient();
+  const { data } = await sb.from("deal_redemptions").select("id, code, redeemed_at, deals(title)").order("redeemed_at", { ascending: false });
+  return ((data ?? []) as unknown as { id: string; code: string; redeemed_at: string; deals: { title: string } | null }[]).map((r) => ({
+    id: r.id, code: r.code, redeemed_at: r.redeemed_at, title: r.deals?.title ?? "Deal",
+  }));
+}
+
+// ---- Phase 4: orders ----
+// Signed-in owners/staff read via RLS. Guest (WhatsApp) orders fall back to the admin client:
+// the order UUID in the tracker link acts as the access key.
+export async function getOrder(id: string): Promise<Order | null> {
+  if (!hasSupabase() || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const sel = "*, stores(name, address)";
+  const sb = await createClient();
+  const { data } = await sb.from("orders").select(sel).eq("id", id).maybeSingle();
+  if (data) return data as Order;
+  if (!process.env.SUPABASE_SECRET_KEY) return null;
+  const { createAdminClient } = await import("@/lib/supabase/admin");
+  const { data: guest } = await createAdminClient().from("orders").select(sel).eq("id", id).maybeSingle();
+  return (guest as Order) ?? null;
+}

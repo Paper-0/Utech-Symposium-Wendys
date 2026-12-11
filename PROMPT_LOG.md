@@ -1,0 +1,58 @@
+# Prompt log
+
+## AI tools used
+- **Claude (chat):** planning the solution and writing the build brief.
+- **Claude Code:** building the app phase by phase from the brief.
+- **Gemini API (free tier):** powers the website chatbot, the WhatsApp bot and the manager "AI insights" (one helper: `src/lib/ai.ts` → `askAI()`).
+
+## Phase 1: Shell and menu
+**Prompts (verbatim)**
+1. "from the .md file the project" (with `wendys-jamaica-claude-code-prompt.md` open; the brief ends "Start with Phase 1.")
+2. "review the new .md file before prosceding i replaced it"
+
+**Built:** Next.js 16 + Tailwind scaffold, brand tokens in one file, header with cart icon, footer disclaimer, page transitions, animated hero, featured deals strip, menu page (category tabs, search, allergen and calorie filters, sold-out/low-stock badges, item detail sheet), Supabase clients + proxy.ts session refresh, full `schema.sql` (RLS, column locks, deals/spin/order functions, realtime) and `seed.sql` (22 items, 5 stores, 6 deals).
+
+**Problems / limitations found**
+- Project folder name has spaces, which npm rejects → app scaffolded into `wendys-jamaica/`.
+- Brief's `place_order` uses `auth.uid()`, but WhatsApp guests have no login → pricing/stock moved into a shared server-only `create_order_internal()`; both channels use it.
+- Next 16 ships with Cache Components on → cookie-based Supabase reads failed outside Suspense; wrapped data sections in `<Suspense>`.
+- Stray `package-lock.json` in the home folder confused Turbopack → set `turbopack.root`.
+
+**Follow-up prompts that fixed them:** none needed (fixed during the phase).
+
+**Tested:** `npm run build` with no env (empty states) and with dummy Supabase env (partial prerender) → both pass.
+
+## Phase 2: Accounts
+**Prompts (verbatim)**
+1. "next"
+
+**Built:** sign-up (name, email, password, birthday, parish) with profile created by the database trigger from sign-up metadata; log in / log out with Server Actions; protected `/account` (points, tier, editable name/phone/parish); `/account/preferences` (favourite categories, allergens, preferred store, deal alerts); header switches between "Log in" and an account icon; `/menu` pre-applies the saved allergen filter.
+
+**Problems / limitations found**
+- Supabase requires email confirmation by default, but the brief says no emails → sign-up shows a "check your email" message when no session comes back; for the demo, turn off "Confirm email" in Supabase.
+- Birthday could be edited to farm the birthday deal → it is set at sign-up only and not in the edit form.
+
+**Follow-up prompts that fixed them:** none needed.
+
+**Tested:** `npm run build` with dummy Supabase env → passes (all routes partial prerender).
+
+## Refinement: Update 1 (after Phase 2)
+**Prompt (verbatim):** "UPDATE TO THE BRIEF. Finish the step you're on, then apply this. ..." (full text appended to the brief as "## Update 1"). It reframed the project around the symposium's six required technologies (web chatbot, website, Crew app, WhatsApp + AI, manager analytics, extra AI), added roles, stock, WhatsApp orders and chat logs to the schema, and replaced old phases 5–6 with new phases 5–9.
+
+**Result:** The schema, seed, footer, env example, admin client and sold-out badges already matched, because the brief was replaced before Phase 1. Only the docs changed: the brief, this log and NOTES.md.
+
+**Weak spot:** The update asked for `PROMPT.md` and `update-01.sql`. There is no `PROMPT.md`, so the update went into the brief file. No old `is_admin` schema ever existed, so no ALTER file was needed.
+
+## Phase 3: Loyalty and deals
+**Prompts (verbatim)**
+1. "build the next phase"
+
+**Built:** `/rewards` with a count-up points total, an animated tier progress bar (Silver 1,500 / Gold 4,000), a member QR card, the daily spin wheel, points history, and "Your deals" from `get_my_deals()`. Redeeming a deal shows a code and a QR, and redeemed codes can be reopened. When logged in, the home page shows a "Picked for you" deals strip. Rewards was added to the header and the account page.
+
+**Problems / weak spots in the first output**
+- `daily_spin()` awarded any number from 5 to 50, so the wheel couldn't land on the amount won → the function now picks one of the wheel's 8 values (5–50), and the same list sits in `spin-wheel.tsx`.
+- If the page refreshed mid-spin, the new points showed before the wheel stopped → the refresh now waits until the animation ends.
+
+**Follow-up prompts that fixed them:** none needed (fixed during the phase).
+
+**Tested:** `npm run build` and eslint on the new files both pass. To check in the browser: log in → Rewards → spin (a second spin is blocked) → redeem a deal (code + QR) → it moves to "Redeemed" → the home page shows "Picked for you". _(Screenshots: add here.)_
