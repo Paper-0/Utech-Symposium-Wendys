@@ -92,3 +92,19 @@
 - Dairy-avoiding customer → no Frosty or baked potato, and it said there's no dairy-free dessert.
 - "Who won the World Cup? Do you deliver?" → politely declined, and correctly said pickup only.
 - Latency 1.5–4.7 s, about 800 tokens per call. _(Screenshots: add here.)_
+
+## Phase 6: WhatsApp + AI
+**Prompts (verbatim)**
+1. "how many phases are lext"
+2. "build the remainding phases"
+
+**Built:** `docs/WHATSAPP_SETUP.md` (Vercel deploy + Meta test number + webhook). `/api/whatsapp`: GET verifies the token. POST replies 200 straight away and handles the message in the background with `after()`; duplicate message ids are dropped by a unique index on `chat_messages.wa_message_id`. The keywords "menu", "deals" and "status" are answered without AI. Everything else goes to the same `askAI()` + shop context as the website bot, with order-taking rules and a JSON schema (`reply`, `action`, `order`). On "place_order", the order goes through the same `create_order_internal()` as web checkout with channel 'whatsapp', and the reply gives the order number, total, pickup time and tracker link. `notifyIfReady()` sends "Your order is ready for pickup" (wired to the Crew app in Phase 7). Both sides are logged with channel 'whatsapp'. An optional `WHATSAPP_APP_SECRET` adds signature checking.
+
+**Problems / weak spots in the first output**
+- In the live multi-turn test, the model's order summary said J$3,550 when the real total was J$4,050 (it did the sum wrong) → quoted totals are now calculated by the server from menu prices and replace the model's total line. The placed order was always priced by the database.
+- Item slugs ("frosty-chocolate") leaked into replies → added "never show slugs" to the rules.
+- Meta retries slow webhooks, which could double-reply → the route acknowledges immediately, and repeated message ids are ignored by the database.
+
+**Follow-up prompts that fixed them:** none needed (fixed during the phase).
+
+**Tested:** `npm run build` and eslint pass. Local webhook: correct token → echoes the challenge; wrong token → 403; status callback → 200. Live Gemini 3-turn order (order → store → "YES") returned `action: place_order` with the right slugs, quantities and extras (~1 s per turn). A real WhatsApp round trip needs the Vercel deploy + Meta setup. _(Screenshots: add here.)_

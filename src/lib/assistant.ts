@@ -11,7 +11,7 @@ const anon = () =>
     auth: { persistSession: false },
   });
 
-export type ShopContext = { items: MenuItem[]; text: string };
+export type ShopContext = { items: MenuItem[]; deals: Deal[]; stores: Store[]; text: string };
 
 export async function getShopContext(): Promise<ShopContext> {
   const sb = anon();
@@ -32,7 +32,7 @@ export async function getShopContext(): Promise<ShopContext> {
     "STORES (pickup only, no delivery):",
     ...((stores ?? []) as Store[]).map((s) => `- ${s.name}, ${s.parish}: ${s.hours ?? "hours unknown"}`),
   ].join("\n");
-  return { items, text };
+  return { items, deals: (deals ?? []) as Deal[], stores: (stores ?? []) as Store[], text };
 }
 
 export function systemPrompt(ctx: ShopContext, opts: { allergens?: string[]; channel: "web" | "whatsapp"; extra?: string }) {

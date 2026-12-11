@@ -107,6 +107,10 @@ create index if not exists orders_created_idx on public.orders (created_at);
 create index if not exists orders_user_idx on public.orders (user_id);
 create index if not exists ledger_user_idx on public.points_ledger (user_id);
 create index if not exists chat_session_idx on public.chat_messages (session_id);
+-- WhatsApp message ids: the unique index makes webhook retries (duplicate deliveries) a no-op
+alter table public.chat_messages add column if not exists wa_message_id text;
+create unique index if not exists chat_wa_msg_idx on public.chat_messages (wa_message_id);
+create index if not exists orders_phone_idx on public.orders (customer_phone);
 
 -- ============ HELPERS ============
 create or replace function public.is_staff() returns boolean

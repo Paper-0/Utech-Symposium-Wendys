@@ -8,6 +8,7 @@ Brief: ../wendys-jamaica-claude-code-prompt.md (+ "Update 1" at its end; already
 
 - Phase 4: cart (components/cart/cart-provider.tsx: context+localStorage, fly-to-cart, CartBadge), /build builder, /cart, /checkout (mock Lynk/Card → actions/orders.ts placeOrder), /orders/[id] tracker (Realtime + 10s poll fallback; getOrder() falls back to admin client for guests), /stores by parish. login supports ?next=.
 - Phase 5: lib/ai.ts askAI() (Gemini REST, thinkingLevel minimal, JSON schema, 8s timeout). lib/assistant.ts getShopContext()+systemPrompt() (shared w/ WhatsApp) + shopAssistant() (validates slugs, allergens, qty). actions/chat.ts logs via after(). components/chat-widget.tsx (open via window event 'wj-chat'; hidden on /crew,/manager).
+- Phase 6: /api/whatsapp (after() + dedupe via chat_messages.wa_message_id unique), lib/whatsapp-bot.ts (keywords, AI order JSON → create_order_internal, server-side quote total), lib/whatsapp.ts (sendWhatsApp, notifyIfReady, siteUrl). docs/WHATSAPP_SETUP.md.
 
 ## Key decisions / defaults
 - Next 16.5.1: `cacheComponents` is ON → any Supabase/cookies read must sit inside <Suspense> (see app/page.tsx, app/menu/page.tsx).
@@ -21,7 +22,6 @@ Brief: ../wendys-jamaica-claude-code-prompt.md (+ "Update 1" at its end; already
 - Column grants lock points/tier/role/totals; staff may update menu_items(stock,is_available) and orders(status) only.
 - Auth: server actions in app/actions/auth.ts (useActionState + FormState). lib/auth.ts getSession()/getPreferences() (React cache). Header shows Log in / account icon. Form kit: components/ui/form.tsx (Field, Input, Chip, Submit, Status).
 - Supabase 'Confirm email' ON → signup shows "check your email"; for the demo turn it OFF (Auth > Providers > Email). Birthday locked after signup (not in edit form).
-- Menu "All" tab hides extras. Allergens: gluten, dairy, egg, soy, sesame.
 
 ## data-tour ids so far
 hero, deals, personal-deals, menu-filters, cart (header icon, id="cart-icon" = fly-to-cart target), rewards, member-qr, spin, my-deals, points-history, burger-builder, cart-page, checkout, payment, tracker, stores, chatbot (button), chatbot-panel
