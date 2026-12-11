@@ -194,3 +194,17 @@ Chart colours were checked with the dataviz palette validator (brand red for sin
 - WhatsApp uses Meta's test number (verified recipients only, 24 h reply window), and the free AI tier has rate limits.
 - AI answers can still be wrong. Items, prices and stock are checked by the server, but staff should confirm allergens.
 - The demand forecast is a simple 4-week average for the same weekday, not a trained model.
+
+## Refinement: chatbot works without the database
+**Prompts (verbatim):** "build everything basic, i need a demo asap leave hard features for later" · "is the chatbot built?" · "if not build it"
+
+**Built:** The chatbot was already built. To make it demo-ready before the database is set up, the bots now fall back to the sample menu, deals and stores (`src/lib/sample-data.ts`, generated from `seed.sql`). Also added a one-paste `supabase/setup-all.sql`, a `seed_demo()` function, and `npm run setup-demo` (creates a confirmed demo account and loads the sample data).
+
+**Weak spot found:** In an end-to-end test through the app's own code, a dairy-avoiding customer was told to "try our Frosty" (buttons were blocked, but the text still suggested it) → unsafe items are now removed from the menu the AI sees, instead of relying on a prompt rule.
+
+**Tested:** a temporary route called the real `shopAssistant()` on the dev server (route deleted afterwards):
+- "Feed 3 under J$4,000" → 3 Dave's Singles = J$3,450 (correct).
+- Dairy-avoider asking for something sweet → says there's no dairy-free dessert and offers safe options.
+- Deals and Montego Bay hours → correct from the data.
+- Off-topic → declined.
+- Typical reply time 1–3 s.
