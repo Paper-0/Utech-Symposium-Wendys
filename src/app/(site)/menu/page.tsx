@@ -3,7 +3,7 @@ import MenuBrowser from "@/components/menu-browser";
 import { getMenu } from "@/lib/data";
 import { getPreferences } from "@/lib/auth";
 
-export const metadata = { title: "Menu · Wendy's Jamaica (concept)" };
+export const metadata = { title: "Menu" };
 
 async function Menu() {
   const [items, prefs] = await Promise.all([getMenu(), getPreferences()]);

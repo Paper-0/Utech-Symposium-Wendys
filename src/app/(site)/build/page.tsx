@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import BurgerBuilder from "@/components/burger-builder";
 import { getMenu } from "@/lib/data";
 
-export const metadata = { title: "Build your burger · Wendy's Jamaica (concept)" };
+export const metadata = { title: "Build your burger" };
 
 async function Builder() {
   const menu = await getMenu();

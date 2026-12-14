@@ -1,8 +1,14 @@
-import { getSession } from "@/lib/auth";
+import { isDemoMode } from "@/lib/demo";
 import DemoBar from "./demo-bar";
+import DemoToggle from "./demo-toggle";
 
-// Shown on every page (site, crew, manager) while signed in as the is_demo account.
+// On every page (site, crew, manager): the bottom demo switch, plus the tour banner while demo mode is on.
 export default async function DemoChrome() {
-  const s = await getSession();
-  return s?.profile?.is_demo ? <DemoBar /> : null;
+  const on = await isDemoMode();
+  return (
+    <>
+      {on && <DemoBar />}
+      <DemoToggle on={on} />
+    </>
+  );
 }

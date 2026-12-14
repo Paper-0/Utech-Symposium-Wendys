@@ -3,9 +3,9 @@ import type { Deal, MenuItem, Store } from "./types";
 
 export const SAMPLE_MENU: MenuItem[] = [
  {
-  "id": "daves-single",
-  "slug": "daves-single",
-  "name": "Dave's Single",
+  "id": "yaad-single",
+  "slug": "yaad-single",
+  "name": "Yaad Single",
   "category": "burgers",
   "description": "Quarter-pound fresh beef, cheese, lettuce, tomato, pickle, onion.",
   "price_jmd": 1150,
@@ -21,9 +21,9 @@ export const SAMPLE_MENU: MenuItem[] = [
   "is_available": true
  },
  {
-  "id": "daves-double",
-  "slug": "daves-double",
-  "name": "Dave's Double",
+  "id": "yaad-double",
+  "slug": "yaad-double",
+  "name": "Yaad Double",
   "category": "burgers",
   "description": "Two fresh beef patties stacked with cheese. Big hunger energy.",
   "price_jmd": 1550,
@@ -39,9 +39,9 @@ export const SAMPLE_MENU: MenuItem[] = [
   "is_available": true
  },
  {
-  "id": "baconator",
-  "slug": "baconator",
-  "name": "Baconator",
+  "id": "bacon-boss",
+  "slug": "bacon-boss",
+  "name": "Bacon Boss",
   "category": "burgers",
   "description": "Two patties, six strips of bacon, cheese. No veg, no apologies.",
   "price_jmd": 1750,
@@ -57,9 +57,9 @@ export const SAMPLE_MENU: MenuItem[] = [
   "is_available": true
  },
  {
-  "id": "jr-bacon-cheeseburger",
-  "slug": "jr-bacon-cheeseburger",
-  "name": "Jr. Bacon Cheeseburger",
+  "id": "lil-bacon-cheeseburger",
+  "slug": "lil-bacon-cheeseburger",
+  "name": "Lil Bacon Cheeseburger",
   "category": "burgers",
   "description": "Small burger, big bacon flavour.",
   "price_jmd": 750,
@@ -182,10 +182,10 @@ export const SAMPLE_MENU: MenuItem[] = [
   "is_available": true
  },
  {
-  "id": "frosty-chocolate",
-  "slug": "frosty-chocolate",
-  "name": "Chocolate Frosty",
-  "category": "frosty",
+  "id": "chill-chocolate",
+  "slug": "chill-chocolate",
+  "name": "Chocolate Chill",
+  "category": "chill",
   "description": "The legendary thick, cold, chocolatey treat.",
   "price_jmd": 450,
   "calories": 350,
@@ -197,10 +197,10 @@ export const SAMPLE_MENU: MenuItem[] = [
   "is_available": true
  },
  {
-  "id": "frosty-vanilla",
-  "slug": "frosty-vanilla",
-  "name": "Vanilla Frosty",
-  "category": "frosty",
+  "id": "chill-vanilla",
+  "slug": "chill-vanilla",
+  "name": "Vanilla Chill",
+  "category": "chill",
   "description": "Smooth and creamy. Try dipping your fries.",
   "price_jmd": 450,
   "calories": 340,
@@ -251,9 +251,9 @@ export const SAMPLE_MENU: MenuItem[] = [
   "is_available": true
  },
  {
-  "id": "breakfast-baconator",
-  "slug": "breakfast-baconator",
-  "name": "Breakfast Baconator",
+  "id": "breakfast-bacon-boss",
+  "slug": "breakfast-bacon-boss",
+  "name": "Breakfast Bacon Boss",
   "category": "breakfast",
   "description": "Sausage, bacon, egg and cheese on a bun.",
   "price_jmd": 1200,
@@ -268,9 +268,9 @@ export const SAMPLE_MENU: MenuItem[] = [
   "is_available": true
  },
  {
-  "id": "honey-butter-chicken-biscuit",
-  "slug": "honey-butter-chicken-biscuit",
-  "name": "Honey Butter Chicken Biscuit",
+  "id": "honey-pepper-chicken-biscuit",
+  "slug": "honey-pepper-chicken-biscuit",
+  "name": "Honey Pepper Chicken Biscuit",
   "category": "breakfast",
   "description": "Crispy chicken on a buttery biscuit with honey butter.",
   "price_jmd": 850,
@@ -392,8 +392,8 @@ export const SAMPLE_STORES: Store[] = [
 export const SAMPLE_DEALS: Deal[] = [
  {
   "id": "22222222-0000-4000-8000-000000000001",
-  "title": "Birthday Frosty on us",
-  "description": "Happy birthday! Enjoy a free Frosty any day this month.",
+  "title": "Birthday Chill on us",
+  "description": "Happy birthday! Enjoy a free Chill any day this month.",
   "discount_type": "free_item",
   "discount_value": 0.0,
   "target_categories": [],
@@ -433,12 +433,12 @@ export const SAMPLE_DEALS: Deal[] = [
  },
  {
   "id": "22222222-0000-4000-8000-000000000004",
-  "title": "Frosty Friday 2-for-1",
-  "description": "Two Frosties for the price of one.",
+  "title": "Chill Friday 2-for-1",
+  "description": "Two Chills for the price of one.",
   "discount_type": "free_item",
   "discount_value": 0.0,
   "target_categories": [
-   "frosty"
+   "chill"
   ],
   "min_tier": "bronze",
   "birthday_only": false,

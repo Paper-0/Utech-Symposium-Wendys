@@ -41,7 +41,7 @@ function menuText(ctx: ShopContext) {
     const list = ctx.items.filter((m) => m.category === c.id);
     return list.length ? `*${c.label}*\n${list.map((m) => `• ${m.name}: ${jmd(m.price_jmd)}`).join("\n")}` : "";
   }).filter(Boolean);
-  return `🍔 *Wendy's Jamaica menu* (sold-out items hidden)\n\n${parts.join("\n\n")}\n\nTell me what you'd like and which store, and I'll set up a pickup order.`;
+  return `🍔 *JamWendy Burgers menu* (sold-out items hidden)\n\n${parts.join("\n\n")}\n\nTell me what you'd like and which store, and I'll set up a pickup order.`;
 }
 
 function dealsText(ctx: ShopContext) {

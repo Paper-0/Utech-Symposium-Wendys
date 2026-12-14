@@ -1,9 +1,10 @@
 "use client";
 import { AnimatePresence, motion } from "motion/react";
-import { Bell, BellOff, Clock, Globe, MessageCircle } from "lucide-react";
+import { Bell, BellOff, Clock, Globe, MessageCircle, Send } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { advanceOrder } from "@/app/actions/crew";
+import { advanceDemoOrder, simulateWhatsAppOrder, useDemo } from "@/lib/demo-store";
 import type { Order, OrderStatus, Store } from "@/lib/types";
 
 const COLS: { id: OrderStatus; title: string; head: string; action: string; btn: string }[] = [
@@ -31,8 +32,15 @@ const ago = (iso: string, now: number) => {
   return m < 1 ? "just now" : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
 };
 
-export default function KitchenBoard({ initial, stores }: { initial: Order[]; stores: Store[] }) {
-  const [orders, setOrders] = useState<Order[]>(initial);
+const WA_NAMES = ["Tash (WhatsApp)", "Ricardo (WhatsApp)", "Monique (WhatsApp)", "Damion (WhatsApp)"];
+
+// demo: orders come from this browser's demo data (shared with the site tabs) instead of Supabase Realtime
+export default function KitchenBoard({ initial, stores, demo = false }: { initial: Order[]; stores: Store[]; demo?: boolean }) {
+  const ds = useDemo();
+  const [live, setOrders] = useState<Order[]>(initial);
+  const orders = demo ? ds.orders : live;
+  const [toast, setToast] = useState<string | null>(null);
+  const seen = useRef<Set<string> | null>(null);
   const [store, setStore] = useState("all");
   const [fresh, setFresh] = useState<string[]>([]);
   const [flash, setFlash] = useState<Order | null>(null);
@@ -50,20 +58,37 @@ export default function KitchenBoard({ initial, stores }: { initial: Order[]; st
     return () => clearInterval(t);
   }, []);
 
+  const announce = (o: Order) => {
+    const mine = localStorage.getItem("wj-crew-store");
+    if (mine && mine !== "all" && o.store_id !== mine) return;
+    setFresh((f) => [...f, o.id]);
+    setTimeout(() => setFresh((f) => f.filter((x) => x !== o.id)), 8000);
+    setFlash(o);
+    setTimeout(() => setFlash(null), 1600);
+    if (audio.current) chime(audio.current);
+  };
+
+  // Demo: flash + chime for orders that just arrived (placed on the site, or the WhatsApp simulation)
+  useEffect(() => {
+    if (!demo || !ds.ready) return;
+    const first = seen.current === null;
+    seen.current ??= new Set();
+    for (const o of ds.orders) {
+      if (seen.current.has(o.id)) continue;
+      seen.current.add(o.id);
+      if (o.status === "received" && (!first || Date.now() - new Date(o.created_at).getTime() < 30_000)) announce(o);
+    }
+  }, [demo, ds]);
+
   // Live orders (web + WhatsApp) via Supabase Realtime
   useEffect(() => {
+    if (demo) return;
     const sb = createClient();
     const ch = sb.channel("kitchen")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, (p) => {
         const o = p.new as Order;
         setOrders((cur) => (cur.some((x) => x.id === o.id) ? cur : [...cur, o]));
-        const mine = localStorage.getItem("wj-crew-store");
-        if (mine && mine !== "all" && o.store_id !== mine) return;
-        setFresh((f) => [...f, o.id]);
-        setTimeout(() => setFresh((f) => f.filter((x) => x !== o.id)), 8000);
-        setFlash(o);
-        setTimeout(() => setFlash(null), 1600);
-        if (audio.current) chime(audio.current);
+        announce(o);
       })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, (p) => {
         const o = p.new as Order;
@@ -74,7 +99,7 @@ export default function KitchenBoard({ initial, stores }: { initial: Order[]; st
       })
       .subscribe();
     return () => { sb.removeChannel(ch); };
-  }, []);
+  }, [demo]);
 
   const toggleSound = () => {
     if (!audio.current) audio.current = new AudioContext();
@@ -85,6 +110,17 @@ export default function KitchenBoard({ initial, stores }: { initial: Order[]; st
 
   const advance = async (o: Order) => {
     setErr(null);
+    if (demo) {
+      const next = advanceDemoOrder(o.id, o.status);
+      if (next?.status === "ready") { // automation: the customer is told their order is ready
+        const where = next.stores?.name ?? "the counter";
+        setToast(next.channel === "whatsapp"
+          ? `📱 WhatsApp sent to ${next.customer_name?.replace(" (WhatsApp)", "")}: "Your order #${next.order_no} is ready for pickup at ${where}!"`
+          : `🔔 ${next.customer_name ?? "Customer"}'s tracker now says "Ready for pickup" (#${next.order_no}).`);
+        setTimeout(() => setToast(null), 6000);
+      }
+      return;
+    }
     const next = COLS[COLS.findIndex((c) => c.id === o.status) + 1]?.id ?? "collected";
     setOrders((cur) => cur.map((x) => (x.id === o.id ? { ...x, status: next } : x))); // optimistic
     const r = await advanceOrder(o.id, o.status);
@@ -113,6 +149,12 @@ export default function KitchenBoard({ initial, stores }: { initial: Order[]; st
           <option value="all" className="text-ink">All stores</option>
           {stores.map((s) => <option key={s.id} value={s.id} className="text-ink">{s.name}</option>)}
         </select>
+        {demo && (
+          <button onClick={() => simulateWhatsAppOrder(WA_NAMES[Math.floor(Math.random() * WA_NAMES.length)])}
+            className="flex min-h-12 items-center gap-2 rounded-xl bg-green-600 px-4 font-bold hover:bg-green-500">
+            <Send className="size-5" /> Simulate WhatsApp order
+          </button>
+        )}
         <button onClick={toggleSound} className={`flex min-h-12 items-center gap-2 rounded-xl px-4 font-bold ${sound ? "bg-brand" : "bg-white/10"}`}>
           {sound ? <Bell className="size-5" /> : <BellOff className="size-5" />} Sound {sound ? "on" : "off"}
         </button>
@@ -168,6 +210,14 @@ export default function KitchenBoard({ initial, stores }: { initial: Order[]; st
         })}
       </div>
 
+      <AnimatePresence>
+        {toast && (
+          <motion.p role="status" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }}
+            className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-xl rounded-2xl bg-green-700 px-5 py-4 text-center font-bold shadow-2xl">
+            {toast}
+          </motion.p>
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {flash && (
           <motion.div

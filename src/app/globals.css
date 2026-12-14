@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ================= BRAND TOKENS =================
-   Paste exact values from the live Wendy's Jamaica site here.
+   JamWendy Burgers (fictional brand) colours.
    Everything else reads from these. */
 :root {
   --brand-red: #e2203d;      /* placeholder bold red */

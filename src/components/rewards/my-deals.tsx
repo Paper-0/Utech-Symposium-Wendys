@@ -12,7 +12,10 @@ import { Modal } from "../ui/overlay";
 
 type Code = { title: string; code: string };
 
-export default function MyDeals({ deals, redeemed }: { deals: Deal[]; redeemed: Redemption[] }) {
+type RedeemResult = { data?: string; error?: string };
+
+// onRedeem: demo mode passes a browser-only redeem; otherwise the server redeem_deal() issues the code.
+export default function MyDeals({ deals, redeemed, onRedeem }: { deals: Deal[]; redeemed: Redemption[]; onRedeem?: (d: Deal) => Promise<RedeemResult> }) {
   const router = useRouter();
   const [show, setShow] = useState<Code | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -23,7 +26,7 @@ export default function MyDeals({ deals, redeemed }: { deals: Deal[]; redeemed: 
     setBusyId(d.id);
     setErr(null);
     start(async () => {
-      const r = await redeemDeal(d.id);
+      const r = await (onRedeem ? onRedeem(d) : redeemDeal(d.id));
       setBusyId(null);
       if (r.error || !r.data) return setErr(r.error ?? "Could not redeem");
       setShow({ title: d.title, code: r.data });

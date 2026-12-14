@@ -5,10 +5,13 @@ import { getSession } from "@/lib/auth";
 import { logOut } from "@/app/actions/auth";
 import { Badge, ButtonLink, Card, Button } from "@/components/ui/basic";
 import { ProfileForm } from "@/components/account-forms";
+import { isDemoMode } from "@/lib/demo";
+import DemoAccount from "@/components/demo/demo-account";
 
-export const metadata = { title: "My account · Wendy's Jamaica (concept)" };
+export const metadata = { title: "My account" };
 
 async function Account() {
+  if (await isDemoMode()) return <DemoAccount />;
   const s = await getSession();
   if (!s?.profile) redirect("/login");
   const p = s.profile;

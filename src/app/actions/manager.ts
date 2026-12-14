@@ -1,18 +1,19 @@
 "use server";
 import { getSession } from "@/lib/auth";
-import { getAnalytics, summarise } from "@/lib/analytics";
+import { getAnalytics, getDemoAnalytics, summarise } from "@/lib/analytics";
+import { isDemoMode } from "@/lib/demo";
 import { askAI } from "@/lib/ai";
 
 export type Insight = { title: string; detail: string };
 
 export async function getInsights(): Promise<{ insights?: Insight[]; error?: string }> {
-  const s = await getSession();
-  if (s?.profile?.role !== "manager") return { error: "Managers only" };
-  const numbers = summarise(await getAnalytics()); // aggregated numbers only
+  const demo = await isDemoMode();
+  if (!demo && (await getSession())?.profile?.role !== "manager") return { error: "Managers only" };
+  const numbers = summarise(demo ? getDemoAnalytics() : await getAnalytics()); // aggregated numbers only
   try {
     const raw = await askAI({
       system:
-        "You are an operations analyst for a Wendy's Jamaica restaurant group (student concept). " +
+        "You are an operations analyst for a JamWendy Burgers restaurant group (student concept). " +
         "From the numbers given, write exactly 3 specific, practical recommendations to raise productivity or sales, or cut food waste. " +
         "Each: a short title (max 6 words) and one sentence (max 30 words) that cites a number from the data. Never invent numbers, and do not claim causes the data cannot show.",
       messages: [{ role: "user", content: JSON.stringify(numbers) }],

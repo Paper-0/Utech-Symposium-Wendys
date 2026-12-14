@@ -15,7 +15,10 @@ const pt = (deg: number, r = 50) => {
   return `${50 + r * Math.sin(a)},${50 - r * Math.cos(a)}`;
 };
 
-export default function SpinWheel({ spunToday }: { spunToday: boolean }) {
+type SpinResult = { data?: number; error?: string };
+
+// onSpin: demo mode passes a browser-only spin; otherwise the server daily_spin() awards the points.
+export default function SpinWheel({ spunToday, onSpin }: { spunToday: boolean; onSpin?: () => Promise<SpinResult> }) {
   const router = useRouter();
   const [rot, setRot] = useState(0);
   const [result, setResult] = useState<string | null>(spunToday ? "You've had today's spin. Come back tomorrow!" : null);
@@ -25,7 +28,7 @@ export default function SpinWheel({ spunToday }: { spunToday: boolean }) {
 
   const spin = () =>
     start(async () => {
-      const r = await spinWheel();
+      const r = await (onSpin ?? spinWheel)();
       if (r.error || r.data == null) return setResult(r.error ?? "Something went wrong");
       const idx = WHEEL.indexOf(r.data);
       const target = 360 - (idx * SEG + SEG / 2); // bring segment centre under the pointer

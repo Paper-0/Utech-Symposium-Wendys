@@ -2,20 +2,21 @@
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, Maximize, MonitorPlay, Pause, Play, RotateCcw, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, useTransition } from "react";
-import { resetDemo } from "@/app/actions/demo";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { resetDemoStore, simulateWhatsAppOrder } from "@/lib/demo-store";
 import { STEPS } from "./tour-steps";
 import PhoneFrame from "./phone-frame";
 
 type Box = { top: number; left: number; width: number; height: number };
 const PAD = 8;
 const KEY = "wj-tour";
-const SAMPLE = { slug: "daves-single", name: "Dave's Single", unit_jmd: 1150, calories: 590, extras: [], extraNames: [] };
+const SAMPLE = { slug: "yaad-single", name: "Yaad Single", unit_jmd: 1150, calories: 590, extras: [], extraNames: [] };
+const EDGE = "flex items-center gap-1 rounded-pill bg-white/10 px-3 py-1 font-bold hover:bg-white/20";
 
 const toggleFullscreen = () =>
   document.fullscreenElement ? document.exitFullscreen().catch(() => {}) : document.documentElement.requestFullscreen().catch(() => {});
 
-/** Demo banner + custom guided tour (no library) + presentation mode. Rendered only for the is_demo account. */
+/** Demo banner + custom guided tour (no library) + presentation mode. Shown while the bottom "Demo mode" switch is on. */
 export default function DemoBar() {
   const router = useRouter();
   const path = usePathname();
@@ -24,8 +25,7 @@ export default function DemoBar() {
   const [present, setPresent] = useState(false);
   const [auto, setAuto] = useState(false);
   const [box, setBox] = useState<Box | null>(null);
-  const [resetting, startReset] = useTransition();
-  const [msg, setMsg] = useState<string | null>(null);
+  const lastNav = useRef(-1);
 
   const step = STEPS[idx];
   const onRoute = path === step.route || (!!step.match && path.startsWith(step.match));
@@ -49,15 +49,25 @@ export default function DemoBar() {
     setActive(false); setAuto(false); setPresent(false);
     window.dispatchEvent(new CustomEvent("wj-chat", { detail: false }));
   }, []);
+  useEffect(() => {
+    const h = () => start(false);
+    window.addEventListener("wj-tour-start", h);
+    return () => window.removeEventListener("wj-tour-start", h);
+  }, [start]);
   const go = useCallback((d: number) => setIdx((i) => Math.max(0, Math.min(STEPS.length - 1, i + d))), []);
 
-  // Step side-effects: open/close chat, sample cart item, navigate
+  // Step side-effects: open/close chat, sample cart item, the WhatsApp order from the phone script.
+  // Navigate only when the step changes, so presenters can click around (e.g. pay at checkout) mid-tour.
   useEffect(() => {
-    if (!active) return;
+    if (!active) { lastNav.current = -1; return; }
     if (step.action === "fill-cart") window.dispatchEvent(new CustomEvent("wj-cart-demo", { detail: SAMPLE }));
+    if (step.action === "phone") simulateWhatsAppOrder();
     window.dispatchEvent(new CustomEvent("wj-chat", { detail: step.action === "open-chat" }));
-    if (!onRoute) router.push(step.route);
-  }, [active, step, onRoute, router]);
+    if (lastNav.current !== idx) {
+      lastNav.current = idx;
+      if (!onRoute) router.push(step.route);
+    }
+  }, [active, idx, step, onRoute, router]);
 
   // Find the data-tour element, scroll it into view, keep the spotlight on it
   useEffect(() => {
@@ -99,14 +109,13 @@ export default function DemoBar() {
     return () => clearTimeout(t);
   }, [active, auto, idx]);
 
-  const reset = () => startReset(async () => {
-    setMsg(null);
-    const r = await resetDemo();
-    if (r.error) return setMsg(r.error);
+  // Back to the starting sample data (orders, points, spin, deals), empty cart and chat.
+  const reset = () => {
+    resetDemoStore();
     localStorage.removeItem("wj-cart");
     sessionStorage.removeItem("wj-chat");
     window.location.reload();
-  });
+  };
 
   const spot = active && step.tourId && onRoute && step.action !== "phone" ? box : null;
   const captionTop = !!spot && spot.top + spot.height / 2 > (typeof window !== "undefined" ? window.innerHeight : 800) * 0.55;
@@ -137,24 +146,21 @@ export default function DemoBar() {
     <>
       <div className="relative z-50 flex flex-wrap items-center gap-2 bg-ink px-4 py-2 text-sm text-white">
         <span className="font-display font-extrabold">🎬 Demo mode</span>
-        <span className="hidden text-white/60 md:inline">Sample data · you&apos;re a Silver member and the store manager</span>
+        <span className="hidden text-white/60 md:inline">No login needed · sample data in this browser · you&apos;re a Silver member and the store manager</span>
         <div className="ml-auto flex flex-wrap gap-2">
           <button onClick={() => (active ? stop() : start(false))} className="rounded-pill bg-brand px-3 py-1 font-bold">{active ? "End tour" : "Start tour"}</button>
-          <button onClick={() => (active ? setPresent((p) => !p) : start(true))} className="flex items-center gap-1 rounded-pill bg-white/10 px-3 py-1 font-bold hover:bg-white/20">
+          <button onClick={() => (active ? setPresent((p) => !p) : start(true))} className={EDGE}>
             <MonitorPlay className="size-4" /> Present <kbd className="rounded bg-white/15 px-1 text-[10px]">P</kbd>
           </button>
           <button onClick={toggleFullscreen} aria-label="Fullscreen" className="rounded-pill bg-white/10 px-2 py-1 hover:bg-white/20"><Maximize className="size-4" /></button>
-          <button onClick={reset} disabled={resetting} className="flex items-center gap-1 rounded-pill bg-white/10 px-3 py-1 font-bold hover:bg-white/20 disabled:opacity-50">
-            <RotateCcw className={`size-4 ${resetting ? "animate-spin" : ""}`} /> {resetting ? "Resetting…" : "Reset demo"}
-          </button>
+          <button onClick={reset} className={EDGE}><RotateCcw className="size-4" /> Reset demo</button>
         </div>
-        {msg && <p role="alert" className="w-full text-right text-xs font-bold text-accent">{msg}</p>}
       </div>
 
       <AnimatePresence>
         {active && (
           <>
-            {spot ? (
+            {!onRoute ? null : spot ? (
               <motion.div key="spot" aria-hidden
                 className="pointer-events-none fixed z-[70] rounded-2xl ring-4 ring-accent"
                 style={{ boxShadow: "0 0 0 9999px rgba(20,12,10,0.62)" }}

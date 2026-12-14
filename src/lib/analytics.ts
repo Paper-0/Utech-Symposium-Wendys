@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "./supabase/server";
+import { SAMPLE_DEALS, SAMPLE_MENU } from "./sample-data";
 import type { OrderLine } from "./types";
 
 // All dashboard numbers, aggregated on the server (manager RLS). Times are Jamaica time (UTC-5, no DST).
@@ -12,13 +13,14 @@ const HOURS = Array.from({ length: 17 }, (_, i) => i + 7); // 7am–11pm
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 type Row = { created_at: string; total_jmd: number; channel: "web" | "whatsapp"; items: OrderLine[] };
+type StockRow = { name: string; stock: number; low_stock_at: number; is_available: boolean };
+type Input = { rows: Row[]; memberCount: number; red: { user_id: string; deals: { title: string } | null }[]; webQ: number; waQ: number; stock: StockRow[] };
 
-export type Analytics = Awaited<ReturnType<typeof getAnalytics>>;
+export type Analytics = ReturnType<typeof build>;
 
 export async function getAnalytics() {
   const sb = await createClient();
-  const now = Date.now();
-  const since = new Date(now - 30 * DAY).toISOString();
+  const since = new Date(Date.now() - 30 * DAY).toISOString();
   const [orders, members, redemptions, webQ, waQ, stock] = await Promise.all([
     sb.from("orders").select("created_at, total_jmd, channel, items").gte("created_at", since).limit(10000),
     sb.from("profiles").select("id", { count: "exact", head: true }),
@@ -27,12 +29,58 @@ export async function getAnalytics() {
     sb.from("chat_messages").select("id", { count: "exact", head: true }).eq("channel", "whatsapp").eq("role", "user").gte("created_at", since),
     sb.from("menu_items").select("name, stock, low_stock_at, is_available").order("stock"),
   ]);
-  const rows = (orders.data ?? []) as Row[];
+  return build({
+    rows: (orders.data ?? []) as Row[], memberCount: members.count ?? 0,
+    red: (redemptions.data ?? []) as unknown as Input["red"], webQ: webQ.count ?? 0, waQ: waQ.count ?? 0, stock: (stock.data ?? []) as StockRow[],
+  });
+}
 
+// ---- Demo mode: 30 days of generated sample orders (fixed seed, so the numbers are stable) ----
+function rng(seed: number) {
+  return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const pick = <T,>(r: () => number, list: [T, number][]) => {
+  let x = r() * list.reduce((s, [, w]) => s + w, 0);
+  for (const [v, w] of list) if ((x -= w) < 0) return v;
+  return list[0][0];
+};
+
+export function getDemoAnalytics() {
+  const r = rng(1876);
+  const menu = SAMPLE_MENU.filter((m) => m.category !== "extras");
+  const weight: Record<string, number> = { "fries-medium": 9, "yaad-single": 7, "spicy-chicken": 6, "chill-chocolate": 6, "fountain-drink": 8, "bacon-boss": 5, "nuggets-10": 5, "yaad-double": 4 };
+  const items = menu.map((m) => [m, weight[m.slug] ?? 1.5] as [typeof m, number]);
+  const hours: [number, number][] = [[7, 2], [8, 3], [9, 2], [10, 2], [11, 5], [12, 10], [13, 9], [14, 4], [15, 3], [16, 4], [17, 7], [18, 9], [19, 7], [20, 4], [21, 3], [22, 1]];
+  const rows: Row[] = [];
+  const today = jm(Date.now());
+  for (let d = 29; d >= 0; d--) {
+    const day = new Date(today.getTime() - d * DAY);
+    const weekend = day.getUTCDay() === 5 || day.getUTCDay() === 6;
+    const n = Math.round((weekend ? 62 : 44) * (0.85 + r() * 0.3) * (1 + (29 - d) * 0.006)); // gentle growth
+    for (let i = 0; i < n; i++) {
+      const h = pick(r, hours);
+      const at = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), h, Math.floor(r() * 60)) + JM;
+      if (at > Date.now()) continue;
+      const lines: OrderLine[] = [];
+      for (let k = 0, c = 1 + Math.floor(r() * 3); k < c; k++) {
+        const m = pick(r, items), qty = r() < 0.2 ? 2 : 1;
+        lines.push({ slug: m.slug, name: m.name, qty, extras: [], unit_jmd: m.price_jmd, line_jmd: m.price_jmd * qty });
+      }
+      rows.push({ created_at: new Date(at).toISOString(), channel: r() < 0.3 ? "whatsapp" : "web", items: lines, total_jmd: lines.reduce((s, l) => s + l.line_jmd, 0) });
+    }
+  }
+  const dealW: [string, number][] = SAMPLE_DEALS.map((d, i) => [d.title, [3, 1, 6, 5, 4, 3][i] ?? 2]);
+  const red = Array.from({ length: 168 }, (_, i) => ({ user_id: `m${i % 131}`, deals: { title: pick(r, dealW) } }));
+  return build({
+    rows, memberCount: 412, red, webQ: 640, waQ: 385,
+    stock: SAMPLE_MENU.map((m) => ({ name: m.name, stock: m.stock, low_stock_at: m.low_stock_at, is_available: m.is_available })),
+  });
+}
+
+function build({ rows, memberCount, red, webQ, waQ, stock }: Input) {
+  const now = Date.now();
   // KPIs
   const revenue = rows.reduce((s, o) => s + o.total_jmd, 0);
-  const memberCount = members.count ?? 0;
-  const red = (redemptions.data ?? []) as unknown as { user_id: string; deals: { title: string } | null }[];
   const redeemers = new Set(red.map((r) => r.user_id)).size;
 
   // Revenue + channel split by day (last 30 days, zero-filled)
@@ -81,8 +129,8 @@ export async function getAnalytics() {
     topItems: [...items.entries()].sort((a, b) => b[1].qty - a[1].qty).slice(0, 8).map(([name, v]) => ({ name, ...v })),
     deals: Object.entries(red.reduce<Record<string, number>>((a, r) => { const t = r.deals?.title ?? "Deal"; a[t] = (a[t] ?? 0) + 1; return a; }, {}))
       .map(([title, redemptions]) => ({ title, redemptions })).sort((a, b) => b.redemptions - a.redemptions),
-    enquiries: { web: webQ.count ?? 0, whatsapp: waQ.count ?? 0 },
-    lowStock: ((stock.data ?? []) as { name: string; stock: number; low_stock_at: number; is_available: boolean }[])
+    enquiries: { web: webQ, whatsapp: waQ },
+    lowStock: stock
       .filter((m) => !m.is_available || m.stock <= m.low_stock_at).map((m) => ({ name: m.name, stock: m.stock })),
     forecast: {
       weekday: WEEKDAYS[tomorrow.getUTCDay()], weeksUsed: weeks,

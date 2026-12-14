@@ -9,7 +9,7 @@ export type TourStep = {
 };
 
 export const STEPS: TourStep[] = [
-  { route: "/", tourId: "hero", title: "One platform for Wendy's Jamaica",
+  { route: "/", tourId: "hero", title: "One platform for JamWendy Burgers",
     text: "A customer website, an AI chatbot, WhatsApp ordering, a Crew app and a manager dashboard, all on one shared database." },
   { route: "/menu", tourId: "menu-filters", title: "Smart menu",
     text: "Filter by category, calories and allergens. Saved allergens apply automatically, and sold-out items update live from the kitchen." },

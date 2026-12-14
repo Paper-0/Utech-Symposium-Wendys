@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { jmd, type Store } from "@/lib/types";
 import { placeOrder } from "@/app/actions/orders";
+import { placeDemoOrder } from "@/lib/demo-store";
 import { useCart } from "./cart-provider";
 import { Button, ButtonLink, Card } from "../ui/basic";
 import { Field, inputCls } from "../ui/form";
@@ -14,7 +15,7 @@ const TIMES = [15, 30, 45, 60];
 type Pay = "card" | "lynk";
 type Stage = "idle" | "paying" | "approved" | "placing";
 
-export default function CheckoutForm({ stores, defaultStore }: { stores: Store[]; defaultStore: string }) {
+export default function CheckoutForm({ stores, defaultStore, demo = false }: { stores: Store[]; defaultStore: string; demo?: boolean }) {
   const { lines, subtotal, clear } = useCart();
   const router = useRouter();
   const [store, setStore] = useState(defaultStore);
@@ -39,6 +40,11 @@ export default function CheckoutForm({ stores, defaultStore }: { stores: Store[]
     setStage("approved");
     await new Promise((r) => setTimeout(r, 700));
     setStage("placing");
+    if (demo) { // demo mode: order + points saved in this browser, no login or database
+      const id = placeDemoOrder(lines, store, mins);
+      clear();
+      return router.push(`/orders/${id}`);
+    }
     const r = await placeOrder(store, lines, mins);
     if (r.error || !r.id) {
       setStage("idle");

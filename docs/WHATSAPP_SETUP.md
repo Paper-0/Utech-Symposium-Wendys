@@ -18,7 +18,7 @@
    - Callback URL: `https://<your-app>.vercel.app/api/whatsapp`
    - Verify token: the same string → **Verify and save**
    - Under **Webhook fields**, subscribe to **messages**.
-5. From your phone, send `menu` to the test number. Try `deals`, `status`, or "2 Dave's Double at Half Way Tree".
+5. From your phone, send `menu` to the test number. Try `deals`, `status`, or "2 Yaad Double at Half Way Tree".
 
 ## Notes
 - The temporary token expires after 24 h. For the recording, make a permanent one: Business Settings → **System users** → add admin → **Generate token** (permissions `whatsapp_business_messaging`, `whatsapp_business_management`) → update `WHATSAPP_TOKEN` in Vercel.

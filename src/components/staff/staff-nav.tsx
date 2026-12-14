@@ -16,7 +16,7 @@ export default function StaffNav({ name, isManager }: { name: string; isManager:
   ];
   return (
     <nav className="flex items-center gap-2 border-b border-white/10 bg-stone-950 px-4 py-3 text-white">
-      <span className="mr-3 font-display text-xl font-extrabold">Wendy&apos;s <span className="text-brand">Crew</span></span>
+      <span className="mr-3 font-display text-xl font-extrabold">JamWendy <span className="text-brand">Crew</span></span>
       {tabs.map(({ href, label, Icon, tour }) => {
         const on = path === href;
         return (

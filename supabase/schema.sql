@@ -1,4 +1,4 @@
--- Wendy's Jamaica concept site: schema. Paste into the Supabase SQL editor.
+-- JamWendy Burgers concept site: schema. Paste into the Supabase SQL editor.
 -- Safe to re-run (if not exists / create or replace / drop policy if exists).
 
 -- ============ TABLES ============
@@ -38,7 +38,7 @@ create table if not exists public.menu_items (
   id uuid primary key default gen_random_uuid(),
   slug text unique not null,
   name text not null,
-  category text not null check (category in ('burgers','chicken','sides','frosty','drinks','breakfast','extras')),
+  category text not null check (category in ('burgers','chicken','sides','chill','drinks','breakfast','extras')),
   description text,
   price_jmd int not null check (price_jmd >= 0),
   calories int not null default 0,
@@ -263,7 +263,7 @@ begin
 end $$;
 
 -- Shared pricing + stock logic for web AND WhatsApp orders. Server-only (not callable by clients).
--- p_items: [{ "slug": "daves-single", "qty": 1, "extras": ["extra-cheese","extra-patty"] }]
+-- p_items: [{ "slug": "yaad-single", "qty": 1, "extras": ["extra-cheese","extra-patty"] }]
 create or replace function public.create_order_internal(
   p_user_id uuid, p_channel text, p_name text, p_phone text,
   p_store_id uuid, p_items jsonb, p_pickup_time timestamptz
@@ -405,18 +405,18 @@ declare
     '11111111-0000-4000-8000-000000000001','11111111-0000-4000-8000-000000000001','11111111-0000-4000-8000-000000000002',
     '11111111-0000-4000-8000-000000000003','11111111-0000-4000-8000-000000000004','11111111-0000-4000-8000-000000000005']::uuid[];
   -- weighted picks (repeats = more popular / busier)
-  v_pop text[] := array['fries-medium','fries-medium','fries-medium','fries-medium','daves-single','daves-single','daves-single',
-    'frosty-chocolate','frosty-chocolate','frosty-chocolate','fountain-drink','fountain-drink','fountain-drink','spicy-chicken','spicy-chicken',
-    'baconator','baconator','nuggets-10','nuggets-10','daves-double','daves-double','jr-bacon-cheeseburger','jr-bacon-cheeseburger',
-    'classic-chicken','frosty-vanilla','chili','baked-potato','water'];
-  v_breakfast text[] := array['breakfast-baconator','honey-butter-chicken-biscuit','fountain-drink','water'];
+  v_pop text[] := array['fries-medium','fries-medium','fries-medium','fries-medium','yaad-single','yaad-single','yaad-single',
+    'chill-chocolate','chill-chocolate','chill-chocolate','fountain-drink','fountain-drink','fountain-drink','spicy-chicken','spicy-chicken',
+    'bacon-boss','bacon-boss','nuggets-10','nuggets-10','yaad-double','yaad-double','lil-bacon-cheeseburger','lil-bacon-cheeseburger',
+    'classic-chicken','chill-vanilla','chili','baked-potato','water'];
+  v_breakfast text[] := array['breakfast-bacon-boss','honey-pepper-chicken-biscuit','fountain-drink','water'];
   v_hours int[] := array[7,8,9,10,11,11,12,12,12,12,13,13,13,14,15,16,17,17,18,18,18,19,19,20,21,22];
   v_names text[] := array['Kemar','Shanice','Andre','Tia','Damion','Alicia','Rohan','Kimberly','Jordan','Tanesha','Omar','Brianna','Dwayne','Latoya','Marlon','Simone'];
-  v_q text[] := array['What time does Portmore close?','Feed 3 of us under J$4,000','Is the Frosty dairy-free?','Any deals today?','menu','status',
-    'Do you deliver?','How much is a Baconator?','Which burgers have no sesame?','I want 2 spicy chicken for pickup at Half Way Tree'];
-  v_a text[] := array['Portmore is open daily 7am to 10pm.','Try 3 Jr. Bacon Cheeseburgers + 3 Medium Fries: J$3,600 total.',
-    'No, the Frosty contains dairy. Our fountain drinks and water are dairy-free.','Burger Lovers J$300 off, Frosty Friday 2-for-1 and J$200 off orders over J$2,000!',
-    '(menu list sent)','Order #1042: On the grill. Track it live at the link.','Sorry, we are pickup only, no delivery.','The Baconator is J$1,750 (960 cal).',
+  v_q text[] := array['What time does Portmore close?','Feed 3 of us under J$4,000','Is the Chill dairy-free?','Any deals today?','menu','status',
+    'Do you deliver?','How much is a Bacon Boss?','Which burgers have no sesame?','I want 2 spicy chicken for pickup at Half Way Tree'];
+  v_a text[] := array['Portmore is open daily 7am to 10pm.','Try 3 Lil Bacon Cheeseburgers + 3 Medium Fries: J$3,600 total.',
+    'No, the Chill contains dairy. Our fountain drinks and water are dairy-free.','Burger Lovers J$300 off, Chill Friday 2-for-1 and J$200 off orders over J$2,000!',
+    '(menu list sent)','Order #1042: On the grill. Track it live at the link.','Sorry, we are pickup only, no delivery.','The Bacon Boss is J$1,750 (960 cal).',
     'All our burgers come on a sesame bun, sorry! Try the Chili or Baked Potato.','2× Spicy Chicken Sandwich at Half Way Tree. Total: J$2,500. Reply YES to confirm.'];
   d int; k int; n int; j int; v_dow int; v_h int; v_at timestamptz; v_slug text; v_qty int;
   v_name text; v_price int; v_items jsonb; v_total int; v_ch text; v_status text; v_sess text; v_idx int;
@@ -438,7 +438,7 @@ begin
     role = 'manager', is_demo = true, last_spin_date = null
   where id = v_uid;
   insert into public.preferences (user_id, favourite_categories, allergens, preferred_store_id, deal_alerts)
-  values (v_uid, '{burgers,frosty}', '{}', '11111111-0000-4000-8000-000000000001', true)
+  values (v_uid, '{burgers,chill}', '{}', '11111111-0000-4000-8000-000000000001', true)
   on conflict (user_id) do update set favourite_categories = excluded.favourite_categories, allergens = excluded.allergens,
     preferred_store_id = excluded.preferred_store_id, deal_alerts = excluded.deal_alerts;
 
@@ -498,8 +498,8 @@ begin
   end loop;
 
   -- ---------- stock: healthy, with a couple of low-stock items for the alerts ----------
-  update public.menu_items set stock = greatest(stock, low_stock_at + 25), is_available = true where slug not in ('baconator', 'chili', 'lemonade');
-  update public.menu_items set stock = 6, is_available = true where slug = 'baconator';
+  update public.menu_items set stock = greatest(stock, low_stock_at + 25), is_available = true where slug not in ('bacon-boss', 'chili', 'lemonade');
+  update public.menu_items set stock = 6, is_available = true where slug = 'bacon-boss';
   update public.menu_items set stock = 4, is_available = true where slug = 'chili';
   update public.menu_items set stock = 0, is_available = false where slug = 'lemonade';
 

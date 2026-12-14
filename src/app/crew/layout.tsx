@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import StaffGate from "@/components/staff/staff-gate";
 
 export const metadata: Metadata = {
-  title: "Crew · Wendy's Jamaica (concept)",
+  title: "Crew",
   manifest: "/crew.webmanifest",
   appleWebApp: { capable: true, title: "Crew", statusBarStyle: "black-translucent" },
 };

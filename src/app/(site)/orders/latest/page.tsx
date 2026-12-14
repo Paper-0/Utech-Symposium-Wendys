@@ -3,9 +3,12 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ButtonLink, Card } from "@/components/ui/basic";
+import { isDemoMode } from "@/lib/demo";
+import DemoLatest from "@/components/demo/demo-latest";
 
 // Used by the guided tour: jumps to the signed-in user's most recent order.
 async function Latest() {
+  if (await isDemoMode()) return <DemoLatest />;
   const s = await getSession();
   if (!s) redirect("/login?next=/orders/latest");
   const sb = await createClient();

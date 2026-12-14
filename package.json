@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "build-db": "node --env-file=.env.local scripts/build-db.mjs",
     "setup-demo": "node --env-file=.env.local scripts/setup-demo.mjs"
   },
   "dependencies": {

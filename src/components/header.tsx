@@ -4,6 +4,8 @@ import { ShoppingBag, UserRound } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import Wordmark from "./wordmark";
 import { CartBadge } from "./cart/cart-provider";
+import { isDemoMode } from "@/lib/demo";
+import DemoPoints from "./demo/demo-points";
 
 const nav: { href: string; label: string; wide?: boolean }[] = [
   { href: "/menu", label: "Menu" },
@@ -14,6 +16,14 @@ const nav: { href: string; label: string; wide?: boolean }[] = [
 const linkCls = "rounded-pill px-3 py-2 font-display text-sm font-bold hover:bg-cream";
 
 async function AuthLink() {
+  if (await isDemoMode())
+    return (
+      <>
+        <Link href="/crew" className={`${linkCls} hidden bg-ink text-white hover:bg-ink/80 sm:inline-flex`}>Staff</Link>
+        <DemoPoints />
+        <Link href="/account" aria-label="My account" className="rounded-full p-2 hover:bg-cream"><UserRound className="size-5" /></Link>
+      </>
+    );
   const s = await getSession();
   const staff = s?.profile?.role === "crew" || s?.profile?.role === "manager";
   return s ? (

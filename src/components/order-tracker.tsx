@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { orderStatus } from "@/app/actions/orders";
 import { demoAdvance } from "@/app/actions/demo";
+import { advanceDemoOrder, useDemo } from "@/lib/demo-store";
 import { jmd, ORDER_STEPS, type Order, type OrderStatus } from "@/lib/types";
 import { Badge, ButtonLink, Card } from "./ui/basic";
 
@@ -12,7 +13,6 @@ const ICONS = [ClipboardCheck, ChefHat, Bell, PartyPopper];
 
 export default function OrderTracker({ order, demo = false }: { order: Order; demo?: boolean }) {
   const [status, setStatus] = useState<OrderStatus>(order.status);
-  const idx = ORDER_STEPS.findIndex((s) => s.id === status);
 
   useEffect(() => {
     // Live updates via Supabase Realtime (RLS: owner or staff)...
@@ -43,6 +43,36 @@ export default function OrderTracker({ order, demo = false }: { order: Order; de
     return () => clearTimeout(t);
   }, [demo, status, order.id]);
 
+  return <TrackerView order={order} status={status} note={demo ? "Demo: the kitchen moves this order along every 8 seconds." : ""} />;
+}
+
+/** Demo mode: the order lives in this browser. The "kitchen" moves it to Ready every 8 s, or move it yourself in the Crew app. */
+export function DemoOrderTracker({ id }: { id: string }) {
+  const ds = useDemo();
+  const order = ds.orders.find((o) => o.id === id);
+  const status = order?.status;
+
+  useEffect(() => {
+    if (status !== "received" && status !== "grilling") return;
+    const t = setTimeout(() => advanceDemoOrder(id, status), 8000);
+    return () => clearTimeout(t);
+  }, [id, status]);
+
+  if (!ds.ready) return <div className="h-96 animate-pulse rounded-card bg-cream" />;
+  if (!order)
+    return (
+      <Card data-tour="tracker" className="p-8 text-center">
+        <p className="font-display text-2xl font-extrabold">Order not found</p>
+        <p className="mt-1 text-ink/60">The demo was reset. Place a new order to track it here.</p>
+        <ButtonLink href="/menu" className="mt-4">Start an order</ButtonLink>
+      </Card>
+    );
+  return <TrackerView order={order} status={order.status}
+    note="Demo: the kitchen moves this order along every 8 seconds, or open Staff → Kitchen and tap it yourself." />;
+}
+
+function TrackerView({ order, status, note }: { order: Order; status: OrderStatus; note: string }) {
+  const idx = ORDER_STEPS.findIndex((s) => s.id === status);
   const pickup = order.pickup_time
     ? new Date(order.pickup_time).toLocaleTimeString("en-JM", { hour: "numeric", minute: "2-digit", timeZone: "America/Jamaica" })
     : null;
@@ -83,7 +113,7 @@ export default function OrderTracker({ order, demo = false }: { order: Order; de
                   {current && (
                     <motion.p initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className="text-sm text-brand">
                       {s.id === "received" && "The crew has your order."}
-                      {s.id === "grilling" && "Fresh, never frozen beef hitting the grill now."}
+                      {s.id === "grilling" && "Your burger is hitting the grill now."}
                       {s.id === "ready" && "Come grab it at the counter!"}
                       {s.id === "collected" && "Enjoy! Thanks for ordering ahead."}
                     </motion.p>
@@ -93,7 +123,7 @@ export default function OrderTracker({ order, demo = false }: { order: Order; de
             );
           })}
         </ol>
-        <p className="mt-6 text-xs text-ink/50">Updates live. No need to refresh.{demo && " Demo: the kitchen moves this order along every 8 seconds."}</p>
+        <p className="mt-6 text-xs text-ink/50">Updates live. No need to refresh.{note && ` ${note}`}</p>
       </Card>
 
       <Card className="mt-4 p-5">

@@ -1,13 +1,15 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getOrder } from "@/lib/data";
-import OrderTracker from "@/components/order-tracker";
+import OrderTracker, { DemoOrderTracker } from "@/components/order-tracker";
 import { getSession } from "@/lib/auth";
 
-export const metadata = { title: "Track your order · Wendy's Jamaica (concept)" };
+export const metadata = { title: "Track your order" };
 
 async function Tracker({ params }: { params: Promise<{ id: string }> }) {
-  const [order, s] = await Promise.all([getOrder((await params).id), getSession()]);
+  const id = (await params).id;
+  if (id.startsWith("demo-")) return <DemoOrderTracker id={id} />; // demo mode: order lives in the browser
+  const [order, s] = await Promise.all([getOrder(id), getSession()]);
   if (!order) notFound();
   const demo = !!s?.profile?.is_demo && order.user_id === s.user.id;
   return <OrderTracker order={order} demo={demo} />;

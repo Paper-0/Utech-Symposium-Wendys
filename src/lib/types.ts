@@ -1,11 +1,11 @@
-export type Category = "burgers" | "chicken" | "sides" | "frosty" | "drinks" | "breakfast" | "extras";
+export type Category = "burgers" | "chicken" | "sides" | "chill" | "drinks" | "breakfast" | "extras";
 export type Tier = "bronze" | "silver" | "gold";
 
 export const CATEGORIES: { id: Category; label: string }[] = [
   { id: "burgers", label: "Burgers" },
   { id: "chicken", label: "Chicken" },
   { id: "sides", label: "Sides" },
-  { id: "frosty", label: "Frosty" },
+  { id: "chill", label: "Chills" },
   { id: "drinks", label: "Drinks" },
   { id: "breakfast", label: "Breakfast" },
   { id: "extras", label: "Extras" },

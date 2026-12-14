@@ -3,14 +3,18 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getMyDeals, getMyRedemptions, getPointsHistory } from "@/lib/data";
 import { jamaicaToday } from "@/lib/types";
-import { Card } from "@/components/ui/basic";
 import TierCard from "@/components/rewards/tier-card";
 import SpinWheel from "@/components/rewards/spin-wheel";
 import MyDeals from "@/components/rewards/my-deals";
+import PointsHistory from "@/components/rewards/points-history";
+import DemoRewards from "@/components/demo/demo-rewards";
+import { isDemoMode } from "@/lib/demo";
+import { SAMPLE_DEALS } from "@/lib/sample-data";
 
-export const metadata = { title: "Rewards · Wendy's Jamaica (concept)" };
+export const metadata = { title: "Rewards" };
 
 async function Rewards() {
+  if (await isDemoMode()) return <DemoRewards deals={SAMPLE_DEALS} />;
   const s = await getSession();
   if (!s?.profile) redirect("/login");
   const p = s.profile;
@@ -23,26 +27,7 @@ async function Rewards() {
         <MyDeals deals={deals} redeemed={redeemed} />
         <div className="space-y-6">
           <SpinWheel spunToday={p.last_spin_date === jamaicaToday()} />
-          <Card className="p-5" data-tour="points-history">
-            <h2 className="font-display text-xl font-bold">Points history</h2>
-            {history.length === 0 ? (
-              <p className="mt-2 text-sm text-ink/60">No points yet. Order or spin to start earning!</p>
-            ) : (
-              <ul className="mt-3 divide-y divide-black/5">
-                {history.map((h) => (
-                  <li key={h.id} className="flex items-center justify-between py-2 text-sm">
-                    <span>
-                      {h.reason ?? "Points"}
-                      <span className="block text-xs text-ink/50">{new Date(h.created_at).toLocaleDateString("en-JM", { timeZone: "America/Jamaica" })}</span>
-                    </span>
-                    <span className={`font-bold ${h.delta >= 0 ? "text-green-700" : "text-brand"}`}>
-                      {h.delta >= 0 ? "+" : ""}{h.delta}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
+          <PointsHistory history={history} />
         </div>
       </div>
     </>

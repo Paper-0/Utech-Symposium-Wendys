@@ -7,7 +7,8 @@ import { CATEGORIES, type MenuItem } from "@/lib/types";
 
 const isLow = (m: MenuItem) => !m.is_available || m.stock <= m.low_stock_at;
 
-export default function StockBoard({ initial }: { initial: MenuItem[] }) {
+// demo: changes stay on this screen (no database writes)
+export default function StockBoard({ initial, demo = false }: { initial: MenuItem[]; demo?: boolean }) {
   const [items, setItems] = useState(initial);
   const [err, setErr] = useState<string | null>(null);
 
@@ -17,12 +18,15 @@ export default function StockBoard({ initial }: { initial: MenuItem[] }) {
     const next = Math.max(0, n);
     setErr(null);
     patch(m.id, next === 0 ? { stock: 0, is_available: false } : { stock: next });
+    if (demo) return;
     const r = await setStock(m.id, next);
     if (r.error) { setErr(`${m.name}: ${r.error}`); patch(m.id, { stock: m.stock, is_available: m.is_available }); }
   };
   const toggle = async (m: MenuItem) => {
     setErr(null);
+    if (demo && !m.is_available && m.stock === 0) return setErr(`${m.name}: Add stock first`);
     patch(m.id, { is_available: !m.is_available });
+    if (demo) return;
     const r = await setAvailable(m.id, !m.is_available);
     if (r.error) { setErr(`${m.name}: ${r.error}`); patch(m.id, { is_available: m.is_available }); }
   };

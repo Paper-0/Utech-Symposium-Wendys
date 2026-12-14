@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import StaffGate from "@/components/staff/staff-gate";
 
-export const metadata = { title: "Manager dashboard · Wendy's Jamaica (concept)" };
+export const metadata = { title: "Manager dashboard" };
 
 export default function ManagerLayout({ children }: LayoutProps<"/manager">) {
   return (

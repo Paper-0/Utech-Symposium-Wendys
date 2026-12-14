@@ -1,7 +1,7 @@
 {
-  "name": "Wendy's Crew (concept)",
+  "name": "JamWendy Crew (concept)",
   "short_name": "Crew",
-  "description": "Kitchen display and stock for Wendy's Jamaica crew (student concept).",
+  "description": "Kitchen display and stock for JamWendy Burgers crew (student concept).",
   "start_url": "/crew",
   "scope": "/crew",
   "display": "standalone",

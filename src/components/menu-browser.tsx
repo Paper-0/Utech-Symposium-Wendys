@@ -61,7 +61,7 @@ export default function MenuBrowser({ items, initialAllergens = [] }: { items: M
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search burgers, Frosty, fries..."
+              placeholder="Search burgers, chills, fries..."
               className="w-full bg-transparent outline-none"
             />
           </label>

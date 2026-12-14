@@ -16,7 +16,7 @@ export async function sendChat(sessionId: string, history: AIMessage[]): Promise
     result = await shopAssistant(msgs, prefs?.allergens ?? []);
   } catch (e) {
     console.error("chat error", e);
-    result = { reply: "Sorry, my brain froze like a Frosty. Please try again in a moment.", items: [], error: true };
+    result = { reply: "Sorry, my brain froze for a second. Please try again in a moment.", items: [], error: true };
   }
 
   // Log both sides after the response is sent (server-only table, admin client).

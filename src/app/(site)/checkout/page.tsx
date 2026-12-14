@@ -3,10 +3,15 @@ import { getPreferences, getSession } from "@/lib/auth";
 import { getStores } from "@/lib/data";
 import { ButtonLink, Card } from "@/components/ui/basic";
 import CheckoutForm from "@/components/cart/checkout-form";
+import { isDemoMode } from "@/lib/demo";
 
-export const metadata = { title: "Checkout · Wendy's Jamaica (concept)" };
+export const metadata = { title: "Checkout" };
 
 async function Checkout() {
+  if (await isDemoMode()) {
+    const stores = await getStores();
+    return <CheckoutForm stores={stores} defaultStore={stores[0]?.id ?? ""} demo />;
+  }
   const s = await getSession();
   if (!s) {
     return (

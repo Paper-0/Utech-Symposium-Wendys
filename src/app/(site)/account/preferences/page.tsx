@@ -5,7 +5,7 @@ import { getStores } from "@/lib/data";
 import { Card } from "@/components/ui/basic";
 import { PreferencesForm } from "@/components/account-forms";
 
-export const metadata = { title: "Preferences · Wendy's Jamaica (concept)" };
+export const metadata = { title: "Preferences" };
 
 async function Prefs() {
   if (!(await getSession())) redirect("/login");

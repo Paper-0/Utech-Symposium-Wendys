@@ -1,7 +1,7 @@
 -- ONE-PASTE SETUP: schema + sample seed data. Paste all of this into Supabase > SQL Editor > Run.
 -- Generated from schema.sql + seed.sql. Safe to re-run.
 
--- Wendy's Jamaica concept site: schema. Paste into the Supabase SQL editor.
+-- JamWendy Burgers concept site: schema. Paste into the Supabase SQL editor.
 -- Safe to re-run (if not exists / create or replace / drop policy if exists).
 
 -- ============ TABLES ============
@@ -41,7 +41,7 @@ create table if not exists public.menu_items (
   id uuid primary key default gen_random_uuid(),
   slug text unique not null,
   name text not null,
-  category text not null check (category in ('burgers','chicken','sides','frosty','drinks','breakfast','extras')),
+  category text not null check (category in ('burgers','chicken','sides','chill','drinks','breakfast','extras')),
   description text,
   price_jmd int not null check (price_jmd >= 0),
   calories int not null default 0,
@@ -266,7 +266,7 @@ begin
 end $$;
 
 -- Shared pricing + stock logic for web AND WhatsApp orders. Server-only (not callable by clients).
--- p_items: [{ "slug": "daves-single", "qty": 1, "extras": ["extra-cheese","extra-patty"] }]
+-- p_items: [{ "slug": "yaad-single", "qty": 1, "extras": ["extra-cheese","extra-patty"] }]
 create or replace function public.create_order_internal(
   p_user_id uuid, p_channel text, p_name text, p_phone text,
   p_store_id uuid, p_items jsonb, p_pickup_time timestamptz
@@ -408,18 +408,18 @@ declare
     '11111111-0000-4000-8000-000000000001','11111111-0000-4000-8000-000000000001','11111111-0000-4000-8000-000000000002',
     '11111111-0000-4000-8000-000000000003','11111111-0000-4000-8000-000000000004','11111111-0000-4000-8000-000000000005']::uuid[];
   -- weighted picks (repeats = more popular / busier)
-  v_pop text[] := array['fries-medium','fries-medium','fries-medium','fries-medium','daves-single','daves-single','daves-single',
-    'frosty-chocolate','frosty-chocolate','frosty-chocolate','fountain-drink','fountain-drink','fountain-drink','spicy-chicken','spicy-chicken',
-    'baconator','baconator','nuggets-10','nuggets-10','daves-double','daves-double','jr-bacon-cheeseburger','jr-bacon-cheeseburger',
-    'classic-chicken','frosty-vanilla','chili','baked-potato','water'];
-  v_breakfast text[] := array['breakfast-baconator','honey-butter-chicken-biscuit','fountain-drink','water'];
+  v_pop text[] := array['fries-medium','fries-medium','fries-medium','fries-medium','yaad-single','yaad-single','yaad-single',
+    'chill-chocolate','chill-chocolate','chill-chocolate','fountain-drink','fountain-drink','fountain-drink','spicy-chicken','spicy-chicken',
+    'bacon-boss','bacon-boss','nuggets-10','nuggets-10','yaad-double','yaad-double','lil-bacon-cheeseburger','lil-bacon-cheeseburger',
+    'classic-chicken','chill-vanilla','chili','baked-potato','water'];
+  v_breakfast text[] := array['breakfast-bacon-boss','honey-pepper-chicken-biscuit','fountain-drink','water'];
   v_hours int[] := array[7,8,9,10,11,11,12,12,12,12,13,13,13,14,15,16,17,17,18,18,18,19,19,20,21,22];
   v_names text[] := array['Kemar','Shanice','Andre','Tia','Damion','Alicia','Rohan','Kimberly','Jordan','Tanesha','Omar','Brianna','Dwayne','Latoya','Marlon','Simone'];
-  v_q text[] := array['What time does Portmore close?','Feed 3 of us under J$4,000','Is the Frosty dairy-free?','Any deals today?','menu','status',
-    'Do you deliver?','How much is a Baconator?','Which burgers have no sesame?','I want 2 spicy chicken for pickup at Half Way Tree'];
-  v_a text[] := array['Portmore is open daily 7am to 10pm.','Try 3 Jr. Bacon Cheeseburgers + 3 Medium Fries: J$3,600 total.',
-    'No, the Frosty contains dairy. Our fountain drinks and water are dairy-free.','Burger Lovers J$300 off, Frosty Friday 2-for-1 and J$200 off orders over J$2,000!',
-    '(menu list sent)','Order #1042: On the grill. Track it live at the link.','Sorry, we are pickup only, no delivery.','The Baconator is J$1,750 (960 cal).',
+  v_q text[] := array['What time does Portmore close?','Feed 3 of us under J$4,000','Is the Chill dairy-free?','Any deals today?','menu','status',
+    'Do you deliver?','How much is a Bacon Boss?','Which burgers have no sesame?','I want 2 spicy chicken for pickup at Half Way Tree'];
+  v_a text[] := array['Portmore is open daily 7am to 10pm.','Try 3 Lil Bacon Cheeseburgers + 3 Medium Fries: J$3,600 total.',
+    'No, the Chill contains dairy. Our fountain drinks and water are dairy-free.','Burger Lovers J$300 off, Chill Friday 2-for-1 and J$200 off orders over J$2,000!',
+    '(menu list sent)','Order #1042: On the grill. Track it live at the link.','Sorry, we are pickup only, no delivery.','The Bacon Boss is J$1,750 (960 cal).',
     'All our burgers come on a sesame bun, sorry! Try the Chili or Baked Potato.','2× Spicy Chicken Sandwich at Half Way Tree. Total: J$2,500. Reply YES to confirm.'];
   d int; k int; n int; j int; v_dow int; v_h int; v_at timestamptz; v_slug text; v_qty int;
   v_name text; v_price int; v_items jsonb; v_total int; v_ch text; v_status text; v_sess text; v_idx int;
@@ -441,7 +441,7 @@ begin
     role = 'manager', is_demo = true, last_spin_date = null
   where id = v_uid;
   insert into public.preferences (user_id, favourite_categories, allergens, preferred_store_id, deal_alerts)
-  values (v_uid, '{burgers,frosty}', '{}', '11111111-0000-4000-8000-000000000001', true)
+  values (v_uid, '{burgers,chill}', '{}', '11111111-0000-4000-8000-000000000001', true)
   on conflict (user_id) do update set favourite_categories = excluded.favourite_categories, allergens = excluded.allergens,
     preferred_store_id = excluded.preferred_store_id, deal_alerts = excluded.deal_alerts;
 
@@ -501,8 +501,8 @@ begin
   end loop;
 
   -- ---------- stock: healthy, with a couple of low-stock items for the alerts ----------
-  update public.menu_items set stock = greatest(stock, low_stock_at + 25), is_available = true where slug not in ('baconator', 'chili', 'lemonade');
-  update public.menu_items set stock = 6, is_available = true where slug = 'baconator';
+  update public.menu_items set stock = greatest(stock, low_stock_at + 25), is_available = true where slug not in ('bacon-boss', 'chili', 'lemonade');
+  update public.menu_items set stock = 6, is_available = true where slug = 'bacon-boss';
   update public.menu_items set stock = 4, is_available = true where slug = 'chili';
   update public.menu_items set stock = 0, is_available = false where slug = 'lemonade';
 
@@ -536,10 +536,10 @@ on conflict (id) do nothing;
 
 -- ---------- Menu (sample JMD prices + stock) ----------
 insert into public.menu_items (slug, name, category, description, price_jmd, calories, allergens, stock, low_stock_at, is_available) values
-  ('daves-single', 'Dave''s Single', 'burgers', 'Quarter-pound fresh beef, cheese, lettuce, tomato, pickle, onion.', 1150, 590, '{gluten,dairy,egg,sesame}', 60, 10, true),
-  ('daves-double', 'Dave''s Double', 'burgers', 'Two fresh beef patties stacked with cheese. Big hunger energy.', 1550, 850, '{gluten,dairy,egg,sesame}', 40, 10, true),
-  ('baconator', 'Baconator', 'burgers', 'Two patties, six strips of bacon, cheese. No veg, no apologies.', 1750, 960, '{gluten,dairy,egg,sesame}', 8, 10, true),
-  ('jr-bacon-cheeseburger', 'Jr. Bacon Cheeseburger', 'burgers', 'Small burger, big bacon flavour.', 750, 380, '{gluten,dairy,egg,sesame}', 70, 10, true),
+  ('yaad-single', 'Yaad Single', 'burgers', 'Quarter-pound fresh beef, cheese, lettuce, tomato, pickle, onion.', 1150, 590, '{gluten,dairy,egg,sesame}', 60, 10, true),
+  ('yaad-double', 'Yaad Double', 'burgers', 'Two fresh beef patties stacked with cheese. Big hunger energy.', 1550, 850, '{gluten,dairy,egg,sesame}', 40, 10, true),
+  ('bacon-boss', 'Bacon Boss', 'burgers', 'Two patties, six strips of bacon, cheese. No veg, no apologies.', 1750, 960, '{gluten,dairy,egg,sesame}', 8, 10, true),
+  ('lil-bacon-cheeseburger', 'Lil Bacon Cheeseburger', 'burgers', 'Small burger, big bacon flavour.', 750, 380, '{gluten,dairy,egg,sesame}', 70, 10, true),
   ('build-your-own', 'Build-Your-Own Burger', 'burgers', 'Start with one patty on a toasted bun, then stack it your way.', 900, 450, '{gluten,sesame}', 80, 10, true),
   ('spicy-chicken', 'Spicy Chicken Sandwich', 'chicken', 'Crispy chicken with a peppery kick. Scotch-bonnet approved.', 1250, 490, '{gluten,egg,soy}', 45, 10, true),
   ('classic-chicken', 'Classic Chicken Sandwich', 'chicken', 'Juicy crispy fillet, mayo, lettuce, tomato.', 1150, 480, '{gluten,egg,soy}', 45, 10, true),
@@ -547,13 +547,13 @@ insert into public.menu_items (slug, name, category, description, price_jmd, cal
   ('fries-medium', 'Medium Fries', 'sides', 'Natural-cut, sea salt.', 450, 350, '{}', 120, 20, true),
   ('chili', 'Chili', 'sides', 'Hearty beef chili. Comfort in a cup.', 600, 240, '{}', 6, 8, true),
   ('baked-potato', 'Sour Cream & Chive Baked Potato', 'sides', 'Fluffy baked potato, sour cream, chives.', 550, 310, '{dairy}', 30, 8, true),
-  ('frosty-chocolate', 'Chocolate Frosty', 'frosty', 'The legendary thick, cold, chocolatey treat.', 450, 350, '{dairy}', 90, 15, true),
-  ('frosty-vanilla', 'Vanilla Frosty', 'frosty', 'Smooth and creamy. Try dipping your fries.', 450, 340, '{dairy}', 90, 15, true),
+  ('chill-chocolate', 'Chocolate Chill', 'chill', 'The legendary thick, cold, chocolatey treat.', 450, 350, '{dairy}', 90, 15, true),
+  ('chill-vanilla', 'Vanilla Chill', 'chill', 'Smooth and creamy. Try dipping your fries.', 450, 340, '{dairy}', 90, 15, true),
   ('fountain-drink', 'Fountain Drink', 'drinks', 'Ice-cold soda, medium.', 300, 210, '{}', 200, 20, true),
   ('lemonade', 'Fresh Lemonade', 'drinks', 'Squeezed sweet and tangy.', 400, 240, '{}', 0, 10, false),
   ('water', 'Bottled Water', 'drinks', 'Stay hydrated, mi friend.', 200, 0, '{}', 150, 20, true),
-  ('breakfast-baconator', 'Breakfast Baconator', 'breakfast', 'Sausage, bacon, egg and cheese on a bun.', 1200, 730, '{gluten,dairy,egg}', 35, 8, true),
-  ('honey-butter-chicken-biscuit', 'Honey Butter Chicken Biscuit', 'breakfast', 'Crispy chicken on a buttery biscuit with honey butter.', 850, 500, '{gluten,dairy,egg,soy}', 35, 8, true),
+  ('breakfast-bacon-boss', 'Breakfast Bacon Boss', 'breakfast', 'Sausage, bacon, egg and cheese on a bun.', 1200, 730, '{gluten,dairy,egg}', 35, 8, true),
+  ('honey-pepper-chicken-biscuit', 'Honey Pepper Chicken Biscuit', 'breakfast', 'Crispy chicken on a buttery biscuit with honey butter.', 850, 500, '{gluten,dairy,egg,soy}', 35, 8, true),
   ('extra-patty', 'Extra Patty', 'extras', 'Another fresh beef patty.', 400, 240, '{}', 100, 15, true),
   ('extra-bacon', 'Bacon', 'extras', 'Two crispy strips.', 250, 90, '{}', 100, 15, true),
   ('extra-cheese', 'Cheese Slice', 'extras', 'American cheese.', 150, 70, '{dairy}', 100, 15, true),
@@ -562,10 +562,10 @@ on conflict (slug) do nothing;
 
 -- ---------- Deals (sample) ----------
 insert into public.deals (id, title, description, discount_type, discount_value, target_categories, min_tier, birthday_only, ends_at) values
-  ('22222222-0000-4000-8000-000000000001', 'Birthday Frosty on us', 'Happy birthday! Enjoy a free Frosty any day this month.', 'free_item', 0, '{}', 'bronze', true, now() + interval '365 days'),
+  ('22222222-0000-4000-8000-000000000001', 'Birthday Chill on us', 'Happy birthday! Enjoy a free Chill any day this month.', 'free_item', 0, '{}', 'bronze', true, now() + interval '365 days'),
   ('22222222-0000-4000-8000-000000000002', 'Gold Member 20% off', '20% off your whole order. You earned it.', 'percent', 20, '{}', 'gold', false, now() + interval '90 days'),
   ('22222222-0000-4000-8000-000000000003', 'Burger Lovers J$300 off', 'J$300 off any burger. Stack it high.', 'fixed', 300, '{burgers}', 'bronze', false, now() + interval '60 days'),
-  ('22222222-0000-4000-8000-000000000004', 'Frosty Friday 2-for-1', 'Two Frosties for the price of one.', 'free_item', 0, '{frosty}', 'bronze', false, now() + interval '60 days'),
+  ('22222222-0000-4000-8000-000000000004', 'Chill Friday 2-for-1', 'Two Chills for the price of one.', 'free_item', 0, '{chill}', 'bronze', false, now() + interval '60 days'),
   ('22222222-0000-4000-8000-000000000005', 'J$200 off orders over J$2,000', 'Feeding the crew? We''ve got you.', 'fixed', 200, '{}', 'bronze', false, now() + interval '90 days'),
   ('22222222-0000-4000-8000-000000000006', 'Free fries with any sandwich', 'Add medium fries free with any burger or chicken sandwich.', 'free_item', 0, '{}', 'bronze', false, now() + interval '90 days')
 on conflict (id) do nothing;

@@ -1,5 +1,6 @@
 # NOTES (keep ≤ 30 lines)
 Brief: ../wendys-jamaica-claude-code-prompt.md (+ "Update 1"). App in `wendys-jamaica/`. ALL 9 PHASES BUILT.
+Brand: fictional "JamWendy Burgers" (UTech rule: no Wendy's trademarks). Own logo = components/logo.tsx + app/icon.svg.
 
 ## Setup order
 1. Supabase SQL editor: schema.sql → seed.sql (re-runnable). Auth > Email: turn OFF "Confirm email".
@@ -13,8 +14,9 @@ Brief: ../wendys-jamaica-claude-code-prompt.md (+ "Update 1"). App in `wendys-ja
 - AI: lib/ai.ts askAI() only LLM call · lib/assistant.ts shared context · lib/whatsapp-bot.ts · actions/manager.ts insights (lib/analytics.ts summarise = numbers only).
 - WhatsApp: api/whatsapp (after(), dedupe wa_message_id), lib/whatsapp.ts notifyIfReady (called from actions/crew.ts advanceOrder).
 - Crew PWA: public/crew.webmanifest, public/crew-sw.js, api/crew-icon. Kitchen = Realtime INSERT/UPDATE/DELETE.
-- Demo: components/demo/* (DemoChrome in root layout → DemoBar tour; steps in tour-steps.ts). actions/demo.ts. SQL reset_demo/demo_advance_order/demo_baseline in schema.sql.
-- Window events: 'wj-chat' (open chat), 'wj-cart-demo' (fill empty cart).
+- Demo mode (no login, no DB): bottom switch sets cookie jw-demo=1 (demo-toggle.tsx) → server pages check lib/demo.ts isDemoMode();
+  orders/points/spin/deals live in localStorage via lib/demo-store.ts (shared across tabs). Dashboard = getDemoAnalytics() (seeded sample).
+- Tour: DemoChrome (root layout) → DemoBar; steps in tour-steps.ts. Events: 'wj-chat', 'wj-cart-demo', 'wj-tour-start'.
 
 ## Key decisions / defaults
 - Next 16 cacheComponents ON → cookie/Supabase reads inside <Suspense>. proxy.ts = session refresh (skips api/whatsapp).
@@ -22,8 +24,7 @@ Brief: ../wendys-jamaica-claude-code-prompt.md (+ "Update 1"). App in `wendys-ja
 - Column grants lock points/tier/role/totals; staff update menu_items(stock,is_available), orders(status) only. chat_messages server-only.
 - Guest tracker: getOrder() falls back to admin client (order UUID = access key) + 10s poll.
 - Spin values [5..50 ×8] in daily_spin() and spin-wheel.tsx. Tiers Silver 1500 / Gold 4000.
-- AI quotes: WhatsApp totals computed server-side (LLM math unreliable). Chart palette validated (brand red; web blue #257de0, WhatsApp orange #f47230).
-- Sample phones start 1876555 → never messaged. Sample web orders named "… (sample)".
+- AI quotes: WhatsApp totals computed server-side (LLM math unreliable). Chart palette validated (brand red; web blue #257de0, WhatsApp orange #f47230). Sample phones 1876555… never messaged.
 
 ## Status
-- Supabase tables not yet created by user (as of build). GitHub remote riotsolutionsja/Wendys-Jamaica-Fis-Project not reachable (missing/private for Paper-0).
+- Supabase tables not yet created by user; demo mode works without them. GitHub remote riotsolutionsja/Wendys-Jamaica-Fis-Project not reachable (missing/private for Paper-0).

@@ -215,3 +215,15 @@ Chart colours were checked with the dataviz palette validator (brand red for sin
 **Built:** The menu, home deals, builder and stores pages fall back to the sample seed data (`src/lib/sample-data.ts`) while the database isn't set up, so the customer site and chatbot can be demoed straight away. Ordering, rewards, Crew, Manager and demo login still need `setup-all.sql`.
 
 **Tested:** the running dev server's /, /menu, /build and /stores show the sample deals, items, toppings and stores. Type check and lint pass.
+
+## Refinement: own brand + no-login demo mode
+**Prompt (verbatim):** "since this is a project for utech, i am not allowed to use wendys official trademarks, change them to JamWendy Burgers and create your own logo, to demonstrate to users i want a demo toddle switch at the bottom that can show all the features of the webapp without logging in thi sincludes ordering and points, build these features and make these cahnges"
+
+**Built:**
+- Rebranded to the fictional "JamWendy Burgers" with an original logo (burger on a gold sun, red ring, green lettuce), also used as the browser-tab icon. The supplied Wendy's logo file was removed.
+- Renamed trademarked menu items and slogans: Dave's → Yaad Single/Double, Baconator → Bacon Boss, Frosty → Chill, Jr. Bacon Cheeseburger → Lil Bacon Cheeseburger, Honey Butter Chicken Biscuit → Honey Pepper, "Fresh, never frozen" → "Flame-grilled, yaad style". The database files were updated to match.
+- A "Demo mode" switch at the bottom of every page. With it on, everything works with no login and no database: ordering with points, the live tracker, daily spin, deal codes, the Crew kitchen and stock screens, and the manager dashboard (30 days of generated sample data) with live AI insights. Demo data is kept in the browser and shared between tabs, so an order placed on the site appears on the Crew screen in another tab. The Crew screen can simulate a WhatsApp order, and marking an order ready shows the automatic "order ready" WhatsApp message.
+
+**Weak spots found → fixed:** Next.js's developer badge covered the switch (moved to bottom-centre); the empty hero photo slot showed a broken image (now an illustrated burger); the staff pages triggered a Next.js loading-boundary warning (wrapped in `<Suspense>`); the tour pulled presenters back to the step's page after they paid at checkout (it now navigates only when the step changes).
+
+**Tested:** a headless Chrome script (Playwright) on the dev server: switch on → banner and 1,620 pts; checkout with no login → order #1050 and +23 points; tracker auto-advances; the Crew tab shows #1050; simulated WhatsApp order #1051 flashes, and marking it ready shows the WhatsApp message; spin awards points; redeem shows a JW- code; stock alerts; AI insights returned 3 recommendations; account page; switch off removes the banner. With demo mode off, /crew still redirects to login. Build, type check and lint pass.
