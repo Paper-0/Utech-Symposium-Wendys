@@ -16,6 +16,7 @@ export default function DemoToggle({ on }: { on: boolean }) {
   const [optimistic, setOptimistic] = useState(on);
   const [pending, start] = useTransition();
   const checked = pending ? optimistic : on;
+  if (path.startsWith("/present")) return null; // speaker-notes window
 
   const flip = () => {
     const next = !on;
@@ -29,7 +30,7 @@ export default function DemoToggle({ on }: { on: boolean }) {
   };
 
   return (
-    <div data-tour="demo-toggle" className="fixed bottom-5 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-3 rounded-pill bg-ink py-2 pl-4 pr-2 text-white shadow-xl ring-1 ring-white/10">
+    <div data-tour="demo-toggle" className="hide-when-presenting fixed bottom-5 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-3 rounded-pill bg-ink py-2 pl-4 pr-2 text-white shadow-xl ring-1 ring-white/10">
       <MonitorPlay className="size-4 text-accent" />
       <span className="font-display text-sm font-bold">Demo mode</span>
       <button

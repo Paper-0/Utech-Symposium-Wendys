@@ -20,7 +20,7 @@ export const STEPS: TourStep[] = [
   { route: "/cart", tourId: "cart-page", action: "fill-cart", title: "Cart",
     text: "Saved on the device, with quantities and a running total." },
   { route: "/checkout", tourId: "payment", action: "fill-cart", title: "Checkout with Lynk",
-    text: "Pick a store and pickup time, pay with Lynk or card (simulated). The order uses the same pricing and stock logic as WhatsApp." },
+    text: "Pick a store and pickup time, pay with Lynk, card or cash at pickup (simulated). The order uses the same pricing and stock logic as WhatsApp." },
   { route: "/orders/latest", match: "/orders/", tourId: "tracker", title: "Live order tracker",
     text: "Status updates arrive in real time through Supabase Realtime. In demo mode the kitchen moves the order along every 8 seconds." },
   { route: "/rewards", tourId: "spin", title: "Rewards and daily spin",

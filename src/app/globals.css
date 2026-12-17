@@ -30,6 +30,9 @@ body {
   color: var(--brand-ink);
 }
 
+/* Presenter mode hides the bottom demo switch for a cleaner recording */
+html[data-presenting="1"] .hide-when-presenting { display: none; }
+
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 

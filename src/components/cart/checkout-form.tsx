@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "motion/react";
-import { CheckCircle2, CreditCard, Loader2, Smartphone } from "lucide-react";
+import { Banknote, CheckCircle2, CreditCard, Loader2, Smartphone } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { jmd, type Store } from "@/lib/types";
@@ -12,7 +12,7 @@ import { Field, inputCls } from "../ui/form";
 import { Modal } from "../ui/overlay";
 
 const TIMES = [15, 30, 45, 60];
-type Pay = "card" | "lynk";
+type Pay = "card" | "lynk" | "cash";
 type Stage = "idle" | "paying" | "approved" | "placing";
 
 export default function CheckoutForm({ stores, defaultStore, demo = false }: { stores: Store[]; defaultStore: string; demo?: boolean }) {
@@ -35,10 +35,12 @@ export default function CheckoutForm({ stores, defaultStore, demo = false }: { s
   // Mock payment: always succeeds after a short delay, then the real order is placed.
   const submit = async () => {
     setErr(null);
-    setStage("paying");
-    await new Promise((r) => setTimeout(r, 1400));
-    setStage("approved");
-    await new Promise((r) => setTimeout(r, 700));
+    if (pay !== "cash") { // cash at pickup: nothing to authorise, the order goes straight to the kitchen
+      setStage("paying");
+      await new Promise((r) => setTimeout(r, 1400));
+      setStage("approved");
+      await new Promise((r) => setTimeout(r, 700));
+    }
     setStage("placing");
     if (demo) { // demo mode: order + points saved in this browser, no login or database
       const id = placeDemoOrder(lines, store, mins);
@@ -95,9 +97,12 @@ export default function CheckoutForm({ stores, defaultStore, demo = false }: { s
         <div className="mt-2 flex flex-col gap-3 sm:flex-row">
           {payBtn("lynk", "Lynk wallet", Smartphone, "Pay from your phone")}
           {payBtn("card", "Card", CreditCard, "Visa / Mastercard")}
+          {payBtn("cash", "Cash at pickup", Banknote, "No card or bank account needed")}
         </div>
         <div className="mt-4">
-          {pay === "lynk" ? (
+          {pay === "cash" ? (
+            <p className="rounded-xl bg-cream px-4 py-3 text-sm text-ink/75">Pay at the counter when you collect. Your order number is your pickup code.</p>
+          ) : pay === "lynk" ? (
             <Field label="Lynk handle"><input className={inputCls} defaultValue="@demo.customer" /></Field>
           ) : (
             <Field label="Card number"><input className={inputCls} defaultValue="4242 4242 4242 4242" inputMode="numeric" /></Field>
@@ -116,11 +121,11 @@ export default function CheckoutForm({ stores, defaultStore, demo = false }: { s
         </div>
         {err && <p role="alert" className="mt-3 rounded-xl bg-brand/10 px-4 py-2 text-sm font-semibold text-brand">{err}</p>}
         <Button className="mt-4 w-full py-3 text-lg" onClick={submit} disabled={stage !== "idle" || !store}>
-          Pay {jmd(subtotal)} with {pay === "lynk" ? "Lynk" : "card"}
+          {pay === "cash" ? `Place order · pay ${jmd(subtotal)} at pickup` : `Pay ${jmd(subtotal)} with ${pay === "lynk" ? "Lynk" : "card"}`}
         </Button>
       </Card>
 
-      <Modal open={stage !== "idle"} onClose={() => {}} title={pay === "lynk" ? "Lynk payment" : "Card payment"}>
+      <Modal open={stage !== "idle"} onClose={() => {}} title={pay === "cash" ? "Cash at pickup" : pay === "lynk" ? "Lynk payment" : "Card payment"}>
         <div className="flex flex-col items-center py-6 text-center">
           <AnimatePresence mode="wait">
             {stage === "paying" ? (
