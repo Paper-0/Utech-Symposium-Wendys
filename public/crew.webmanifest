@@ -1,7 +1,7 @@
 {
-  "name": "JamWendy Crew (concept)",
+  "name": "Wellburger Crew (concept)",
   "short_name": "Crew",
-  "description": "Kitchen display and stock for JamWendy Burgers crew (student concept).",
+  "description": "Kitchen display and stock for Wellburger crew (student concept).",
   "start_url": "/crew",
   "scope": "/crew",
   "display": "standalone",

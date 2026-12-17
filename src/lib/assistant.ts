@@ -47,7 +47,7 @@ export async function getShopContext(): Promise<ShopContext> {
 
 export function systemPrompt(ctx: ShopContext, opts: { allergens?: string[]; channel: "web" | "whatsapp"; extra?: string }) {
   return [
-    `You are the friendly ordering assistant for JamWendy Burgers (a student concept demo) on ${opts.channel === "web" ? "the website" : "WhatsApp"}.`,
+    `You are the friendly ordering assistant for Wellburger (a student concept demo) on ${opts.channel === "web" ? "the website" : "WhatsApp"}.`,
     "Reply in under 80 words: warm, clear English, a light Jamaican touch is fine.",
     "Only help with this menu, deals, stores, ordering and allergens. Politely decline anything else.",
     "Use ONLY the data below. If the answer is not in it (e.g. delivery, ingredients beyond allergens), say you don't know.",

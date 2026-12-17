@@ -1,7 +1,7 @@
 -- ONE-PASTE SETUP: schema + sample seed data. Paste all of this into Supabase > SQL Editor > Run.
 -- Generated from schema.sql + seed.sql. Safe to re-run.
 
--- JamWendy Burgers concept site: schema. Paste into the Supabase SQL editor.
+-- Wellburger concept site: schema. Paste into the Supabase SQL editor.
 -- Safe to re-run (if not exists / create or replace / drop policy if exists).
 
 -- ============ TABLES ============

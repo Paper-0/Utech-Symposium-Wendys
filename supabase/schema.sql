@@ -1,4 +1,4 @@
--- JamWendy Burgers concept site: schema. Paste into the Supabase SQL editor.
+-- Wellburger concept site: schema. Paste into the Supabase SQL editor.
 -- Safe to re-run (if not exists / create or replace / drop policy if exists).
 
 -- ============ TABLES ============

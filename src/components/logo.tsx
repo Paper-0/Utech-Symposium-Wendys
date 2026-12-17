@@ -1,4 +1,4 @@
-// Original JamWendy Burgers mark: a stacked burger on a gold sun inside a red ring (green lettuce for Jamaica).
+// Original Wellburger mark: a stacked burger on a gold sun inside a red ring (green lettuce for Jamaica).
 // Same artwork as src/app/icon.svg (the browser-tab icon).
 export default function Logo({ className = "size-10", title }: { className?: string; title?: string }) {
   return (

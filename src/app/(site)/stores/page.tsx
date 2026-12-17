@@ -40,7 +40,7 @@ async function StoreList() {
 export default function Page() {
   return (
     <div data-tour="stores" className="mx-auto max-w-4xl px-4 py-10">
-      <h1 className="font-display text-4xl font-extrabold">Find a JamWendy</h1>
+      <h1 className="font-display text-4xl font-extrabold">Find a Wellburger</h1>
       <p className="mt-1 text-ink/60">Sample locations for the concept demo.</p>
       <Suspense fallback={<div className="mt-6 h-72 animate-pulse rounded-card bg-cream" />}>
         <StoreList />

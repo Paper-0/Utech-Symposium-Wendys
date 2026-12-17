@@ -1,6 +1,6 @@
 # NOTES (keep ≤ 30 lines)
 Brief: ../wendys-jamaica-claude-code-prompt.md (+ "Update 1"). App in `wendys-jamaica/`. ALL 9 PHASES BUILT.
-Brand: fictional "JamWendy Burgers" (UTech rule: no Wendy's trademarks). Own logo = components/logo.tsx + app/icon.svg.
+Brand: fictional "Wellburger" (UTech rule: no Wendy's trademarks). Own logo = components/logo.tsx + app/icon.svg.
 
 ## Setup order
 1. Supabase SQL editor: schema.sql → seed.sql (re-runnable). Auth > Email: turn OFF "Confirm email".
@@ -27,4 +27,4 @@ Brand: fictional "JamWendy Burgers" (UTech rule: no Wendy's trademarks). Own log
 - AI quotes: WhatsApp totals computed server-side (LLM math unreliable). Chart palette validated (brand red; web blue #257de0, WhatsApp orange #f47230). Sample phones 1876555… never messaged.
 
 ## Status
-- Supabase tables not yet created by user; demo mode works without them. GitHub remote riotsolutionsja/Wendys-Jamaica-Fis-Project not reachable (missing/private for Paper-0).
+- Supabase tables not yet created by user; demo mode works without them. GitHub: Paper-0/Utech-Symposium-Wendys. Vercel: utech-symposium-foods (Git link needs Vercel GitHub app access).

@@ -20,12 +20,12 @@ function HeroPhoto() {
       <motion.div aria-hidden className="absolute size-[140%] rounded-full bg-[repeating-conic-gradient(rgba(255,255,255,0.18)_0deg_10deg,transparent_10deg_20deg)]"
         animate={{ rotate: 360 }} transition={{ duration: 60, repeat: Infinity, ease: "linear" }} />
       <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }} className="relative">
-        <Logo className="size-56 drop-shadow-2xl sm:size-64" title="JamWendy burger" />
+        <Logo className="size-56 drop-shadow-2xl sm:size-64" title="Wellburger" />
       </motion.div>
     </div>
   ) : (
     // eslint-disable-next-line @next/next/no-img-element
-    <img ref={ref} src="/brand/hero.jpg" alt="JamWendy burger and fries" onError={() => setFailed(true)} className="size-full object-cover" />
+    <img ref={ref} src="/brand/hero.jpg" alt="Wellburger burger and fries" onError={() => setFailed(true)} className="size-full object-cover" />
   );
 }
 
@@ -62,7 +62,7 @@ export default function Hero() {
           <div className="aspect-[4/3] overflow-hidden rounded-[2rem] shadow-2xl ring-4 ring-white/20"><HeroPhoto /></div>
           <motion.div initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.7, type: "spring" }}
             className="absolute -bottom-6 -left-6 grid size-28 place-items-center rounded-full bg-white p-2 shadow-xl sm:size-32">
-            <Logo className="size-full" title="JamWendy Burgers" />
+            <Logo className="size-full" title="Wellburger" />
           </motion.div>
         </motion.div>
       </div>

@@ -227,3 +227,12 @@ Chart colours were checked with the dataviz palette validator (brand red for sin
 **Weak spots found → fixed:** Next.js's developer badge covered the switch (moved to bottom-centre); the empty hero photo slot showed a broken image (now an illustrated burger); the staff pages triggered a Next.js loading-boundary warning (wrapped in `<Suspense>`); the tour pulled presenters back to the step's page after they paid at checkout (it now navigates only when the step changes).
 
 **Tested:** a headless Chrome script (Playwright) on the dev server: switch on → banner and 1,620 pts; checkout with no login → order #1050 and +23 points; tracker auto-advances; the Crew tab shows #1050; simulated WhatsApp order #1051 flashes, and marking it ready shows the WhatsApp message; spin awards points; redeem shows a JW- code; stock alerts; AI insights returned 3 recommendations; account page; switch off removes the banner. With demo mode off, /crew still redirects to login. Build, type check and lint pass.
+
+## Refinement: rename to Wellburger
+**Prompt (verbatim):** "change the name to Wellburger and publish the new version"
+
+**Built:** Renamed the fictional brand from "JamWendy Burgers" to "Wellburger" everywhere customers, staff or the AI see it: site title, header/footer wordmark, chatbot and WhatsApp bot, Crew app, stores page, demo phone mock-up, tour, database comments. Deal codes and the WhatsApp avatar changed from JW to WB. The logo artwork is unchanged (it has no lettering).
+
+**Weak spot found → fixed:** "JamWendy" still contained "Wendy", which could read as a trademark reference; the new name removes it.
+
+**Tested:** a search for "JamWendy" and "Wendy" in the app code finds nothing; build passes; the deployed site shows "Wellburger" on every page.

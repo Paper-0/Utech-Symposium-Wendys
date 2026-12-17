@@ -158,7 +158,7 @@ export function spinDemo(): { data?: number; error?: string } {
 export function redeemDemo(d: Deal): { data?: string; error?: string } {
   const s = load();
   if (s.redeemed.some((r) => r.id === d.id)) return { error: "Already redeemed" };
-  const code = "JW-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+  const code = "WB-" + Math.random().toString(36).slice(2, 7).toUpperCase();
   save({ ...s, redeemed: [{ id: d.id, code, title: d.title, redeemed_at: new Date().toISOString() }, ...s.redeemed] });
   return { data: code };
 }

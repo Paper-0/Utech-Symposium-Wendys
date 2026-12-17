@@ -10,7 +10,7 @@ import { jmd } from "@/lib/types";
 import { useCart } from "./cart/cart-provider";
 
 type Msg = { role: "user" | "assistant"; content: string; items?: BotItem[] };
-const HELLO: Msg = { role: "assistant", content: "Wah gwaan! I'm the JamWendy helper. Ask me about the menu, deals, allergens or store hours." };
+const HELLO: Msg = { role: "assistant", content: "Wah gwaan! I'm the Wellburger helper. Ask me about the menu, deals, allergens or store hours." };
 const CHIPS = ["Feed 3 under J$4,000", "What's dairy-free?", "Any deals today?", "When does Half Way Tree open?"];
 
 // Tiny formatter: **bold** and line breaks only
@@ -72,7 +72,7 @@ export default function ChatWidget() {
           <motion.section
             data-tour="chatbot-panel"
             role="dialog"
-            aria-label="Chat with the JamWendy assistant"
+            aria-label="Chat with the Wellburger assistant"
             initial={{ opacity: 0, y: 30, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 30, scale: 0.9 }}
@@ -83,7 +83,7 @@ export default function ChatWidget() {
             <header className="flex items-center gap-3 bg-brand px-4 py-3 text-white">
               <Sparkles className="size-5" />
               <div className="flex-1">
-                <p className="font-display font-bold leading-tight">JamWendy helper</p>
+                <p className="font-display font-bold leading-tight">Wellburger helper</p>
                 <p className="text-xs text-white/80">AI assistant · answers from today&apos;s menu</p>
               </div>
               <button onClick={() => setOpen(false)} aria-label="Close chat" className="rounded-full p-1.5 hover:bg-white/15"><X className="size-5" /></button>

@@ -13,7 +13,7 @@ export async function getInsights(): Promise<{ insights?: Insight[]; error?: str
   try {
     const raw = await askAI({
       system:
-        "You are an operations analyst for a JamWendy Burgers restaurant group (student concept). " +
+        "You are an operations analyst for a Wellburger restaurant group (student concept). " +
         "From the numbers given, write exactly 3 specific, practical recommendations to raise productivity or sales, or cut food waste. " +
         "Each: a short title (max 6 words) and one sentence (max 30 words) that cites a number from the data. Never invent numbers, and do not claim causes the data cannot show.",
       messages: [{ role: "user", content: JSON.stringify(numbers) }],

@@ -10,7 +10,7 @@ const display = Poppins({ variable: "--font-display-src", subsets: ["latin"], we
 const body = Geist({ variable: "--font-body-src", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "JamWendy Burgers (concept)", template: "%s · JamWendy Burgers" },
+  title: { default: "Wellburger (concept)", template: "%s · Wellburger" },
   description: "Student concept project for the UTech AI in Business Symposium.",
 };
 
